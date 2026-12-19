@@ -1,0 +1,24 @@
+.colored-stats .stat-card { color: #fff; border-color: #ffffff24; box-shadow: 0 4px 12px #26153017; }
+.colored-stats .stat-card[data-tone="rose"] { background: linear-gradient(120deg, #6B2E8A, #805098); }
+.colored-stats .stat-card[data-tone="green"] { background: linear-gradient(120deg, #206650, #2B755C); }
+.colored-stats .stat-card[data-tone="purple"] { background: linear-gradient(120deg, #2B5687, #366B9E); }
+.colored-stats .stat-card[data-tone="amber"] { background: linear-gradient(120deg, #88501C, #9C6123); }
+.colored-stats .stat-card .stat-top, .colored-stats .stat-card > small { color: #fffffff0; }
+.colored-stats .stat-card .stat-icon { color: #fff; background: #ffffff24; }
+.payment-breakdown-panel .payment-chart { grid-template-columns: clamp(140px, 38%, 230px) minmax(0, 1fr); align-items: center; justify-items: stretch; gap: 24px; }
+.payment-breakdown-panel .donut { width: 100%; height: auto; aspect-ratio: 1; }
+.payment-breakdown-panel .donut > div { width: calc(100% - 40px); height: calc(100% - 40px); }
+.payment-breakdown-panel .donut strong { max-width: 100%; padding: 0 8px; font-size: clamp(.85rem, 1.15vw, 1.2rem); line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.payment-breakdown-panel .donut small { font-size: .82rem; }
+.payment-breakdown-panel .payment-rows { gap: 13px; }
+.payment-breakdown-panel .payment-rows > div { flex-wrap: wrap; gap: 4px 10px; font-size: .87rem; }
+.payment-breakdown-panel .payment-rows strong { white-space: normal; overflow-wrap: anywhere; }
+.payment-breakdown-panel .payment-rows i { width: 10px; height: 10px; flex-shrink: 0; }
+@media (max-width: 580px) {
+  .payment-breakdown-panel .payment-chart { gap: 14px; }
+  .payment-breakdown-panel .donut > div { width: calc(100% - 30px); height: calc(100% - 30px); }
+  .payment-breakdown-panel .donut strong { font-size: .85rem; }
+  .payment-breakdown-panel .donut small { font-size: .7rem; }
+  .payment-breakdown-panel .payment-rows { gap: 10px; }
+  .payment-breakdown-panel .payment-rows > div { font-size: .8rem; }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "sag-store",
+  "private": true,
+  "workspaces": ["backend", "frontend"],
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build -w frontend",
+    "start": "npm start -w backend",
+    "seed": "npm run seed -w backend",
+    "demo": "npm run demo -w backend",
+    "test": "npm test -w backend"
+  }
+}

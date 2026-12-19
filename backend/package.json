@@ -1,0 +1,30 @@
+{
+  "name": "sag-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "seed": "node scripts/seed-admin.js",
+    "demo": "node scripts/seed-demo.js",
+    "migrate:products": "node scripts/remove-product-fields.js",
+    "migrate:products:apply": "node scripts/remove-product-fields.js --apply",
+    "migrate:barcodes": "node scripts/barcodes-four-digits.js",
+    "migrate:barcodes:apply": "node scripts/barcodes-four-digits.js --apply",
+    "migrate:campaigns": "node scripts/clear-legacy-campaigns.js",
+    "migrate:campaigns:apply": "node scripts/clear-legacy-campaigns.js --apply",
+    "migrate:images": "node scripts/migrate-product-images-to-disk.js",
+    "migrate:rolls": "node scripts/backfill-roll-labels.js",
+    "migrate:rolls:apply": "node scripts/backfill-roll-labels.js --apply",
+    "test": "PRODUCT_IMAGE_DIR=\"${TMPDIR:-/tmp}/sag-test-images\" node --test"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "helmet": "8.3.0",
+    "jsonwebtoken": "9.0.3",
+    "mongoose": "9.11.2",
+    "socket.io": "4.8.4",
+    "zod": "4.6.7"
+  }
+}

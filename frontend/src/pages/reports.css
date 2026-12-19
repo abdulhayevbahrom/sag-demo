@@ -1,0 +1,101 @@
+.reports-page { min-width: 0; }
+.report-filter-panel { padding: 10px 12px; }
+.report-filter-toolbar { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: thin; }
+.report-filter-toolbar:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 6px; }
+.report-presets { display: flex; flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; }
+.report-filter-toolbar .btn { height: 28px; min-height: 28px; padding: 3px 8px; font-size: .75rem; border-radius: 6px; white-space: nowrap; }
+.report-filter-toolbar .btn svg { width: 14px; height: 14px; }
+.report-filter-fields { display: flex; flex: 0 0 auto; align-items: center; gap: 7px; }
+.report-date-field { flex: 0 0 232px; width: 232px; }
+.report-date-field .ant-picker { width: 100%; height: 28px; min-height: 28px; }
+.report-date-field .ant-picker-input > input { font-size: 12px; }
+.report-employee-field { flex: 0 0 160px; width: 160px; }
+.report-employee-field .ant-select { width: 100%; height: 28px; font-size: 12px; }
+.report-filter-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 5px; }
+.report-filter-error { margin-top: 12px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.report-filter-panel > .feedback { margin-top: 12px; }
+.report-tabs { min-width: 0; overflow-x: auto; padding: 2px 0; }
+.report-tabs .ant-segmented { padding: 5px; border: 1px solid var(--line); background: #EEE7F1; }
+.report-tabs .ant-segmented-group { gap: 8px; }
+.report-tabs .ant-segmented .ant-segmented-item-selected { background: var(--brand); color: #fff; box-shadow: none; }
+.report-tabs .ant-segmented-thumb { background: var(--brand); box-shadow: none; }
+.category-sales-panel .panel-header .ant-segmented { padding: 4px; border: 1px solid #E5D6EB; border-radius: 10px; background: #F4EEF7; }
+.category-sales-panel .ant-segmented-group { gap: 3px; }
+.category-sales-panel .ant-segmented-item { border-radius: 7px; color: #65556D; font-weight: 600; transition: color .15s, background .15s; }
+.category-sales-panel .ant-segmented-item:hover:not(.ant-segmented-item-selected) { color: var(--brand-strong); background: #EDE2F2; }
+.category-sales-panel .ant-segmented-item-selected { color: #fff !important; background: var(--brand); box-shadow: 0 2px 5px #6B2E8A30; }
+.category-sales-panel .ant-segmented-thumb { background: var(--brand); box-shadow: 0 2px 5px #6B2E8A30; }
+.top-products-panel .ant-segmented .ant-segmented-item-selected { background: var(--brand); color: #fff; box-shadow: none; }
+.top-products-panel .ant-segmented-thumb { background: var(--brand); box-shadow: none; }
+.report-tabs .ant-segmented-item-label { min-height: 36px; line-height: 36px; padding-inline: 17px; font-weight: 600; }
+.report-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; align-items: start; }
+.report-daily-panel { display: grid; gap: 12px; }
+.report-daily-value { display: grid; justify-items: end; gap: 2px; }
+.report-daily-value small { color: var(--muted); font-size: .74rem; font-weight: 400; white-space: nowrap; }
+.report-detail-note { display: block; margin-top: 3px; color: var(--muted); font-size: .75rem; }
+.report-totals { display: grid; gap: 0; margin: 0; }
+.report-totals > div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid #F0EAF2; }
+.report-totals > div:first-child { padding-top: 0; }
+.report-totals > div:last-child { border-bottom: 0; }
+.report-totals dt { color: var(--muted); font-size: .86rem; }
+.report-totals dd { margin: 0; text-align: right; font-weight: 700; font-size: .92rem; white-space: nowrap; }
+.report-totals .report-totals-emphasis dt { color: var(--text); font-weight: 700; }
+.report-totals .report-totals-emphasis dd { color: var(--brand-strong); }
+.report-note { margin: 13px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.6; }
+.report-category-button { display: inline-flex; align-items: center; gap: 8px; border: 1px solid transparent; border-radius: 7px; padding: 4px 8px; background: transparent; color: var(--brand); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.report-category-button:hover { background: #F5EDF8; }
+.report-category-button.selected { border-color: #CBA9DC; background: #F1E6F6; color: var(--brand-strong); }
+.report-category-active { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 5px; background: var(--brand); color: #fff; }
+.report-category-pagination { display: flex; justify-content: flex-end; margin-top: 14px; }
+.report-category-dialog { width: min(1100px, calc(100% - 32px)); max-height: 90dvh; }
+.report-category-dialog .dialog-inner { overflow: auto; }
+.report-category-dialog-content { display: grid; justify-items: start; gap: 12px; }
+.report-category-dialog-content .table-wrap { width: 100%; }
+.report-category-dialog-content .data-table :is(th, td):first-child { padding-left: 10px; }
+.report-category-dialog-content .data-table :is(th, td):last-child { padding-right: 10px; }
+.report-owner-panel .data-table :is(th, td):first-child { padding-left: 10px; }
+.report-owner-panel .data-table :is(th, td):last-child { padding-right: 10px; }
+.report-debt-dialog { width: min(760px, calc(100% - 32px)); max-height: 88dvh; }
+.report-debt-dialog .dialog-inner { overflow: auto; }
+.report-debt-dialog .data-table :is(th, td):first-child { padding-left: 10px; }
+.report-debt-dialog .data-table :is(th, td):last-child { padding-right: 10px; }
+.report-debt-summary { margin: 0 0 12px; color: var(--muted); }
+.report-debt-summary strong { color: var(--text); }
+.report-table-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; border-top: 1px solid var(--line); padding-top: 15px; margin-top: 15px; font-size: .84rem; }
+.top-products-panel .panel-header { gap: 12px; flex-wrap: wrap; }
+.top-product-chart { list-style: none; padding: 0; margin: 0; }
+.top-product-row { display: grid; grid-template-columns: 26px minmax(140px, 300px) minmax(60px, 1fr) minmax(80px, auto); align-items: center; gap: 12px; padding: 8px 0; }
+.top-product-row + .top-product-row { border-top: 1px solid #F0EAF2; }
+.top-product-rank { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #F1EAF5; color: var(--brand); font-weight: 700; font-size: .78rem; }
+.top-product-row:first-child .top-product-rank { background: #FFF0C8; color: #8B5B0C; }
+.top-product-name { min-width: 0; }
+.top-product-name strong { display: block; font-size: .85rem; line-height: 1.4; overflow-wrap: anywhere; }
+.top-product-name small { display: block; margin-top: 2px; font-size: .74rem; color: var(--muted); line-height: 1.3; }
+.top-product-name .top-product-meta { font-size: .72rem; color: #82758A; }
+.top-product-track { height: 13px; overflow: hidden; border-radius: 5px; background: #F0EAF4; }
+.top-product-fill { height: 100%; min-width: 2px; border-radius: inherit; background: linear-gradient(90deg, #6B2E8A, #A075B7); }
+.top-product-quantity { text-align: right; white-space: nowrap; font-size: .88rem; }
+.top-product-quantity span { color: var(--muted); font-size: .76rem; font-weight: 500; }
+.report-refreshing { animation: report-spin 1.1s linear infinite; }
+@keyframes report-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .report-refreshing { animation: none; } }
+@media (max-width: 920px) { .report-detail-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 580px) {
+  .top-product-row { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 7px 10px; }
+  .top-product-rank { grid-row: 1 / 3; width: 24px; height: 24px; }
+  .top-product-track { grid-column: 2 / -1; grid-row: 2; height: 10px; }
+  .top-product-quantity { grid-column: 3; grid-row: 1; font-size: .82rem; }
+
+  .report-filter-panel { padding: 10px; }
+  .report-detail-grid { gap: 12px; }
+  .report-totals dd { white-space: normal; flex: 0 0 auto; max-width: 52%; overflow-wrap: anywhere; }
+  .report-tabs .ant-segmented-item-label { padding-inline: 13px; }
+}
+@media print {
+  .sidebar, .report-filter-panel, .report-tabs, .report-export-button { display: none !important; }
+  .app-shell { display: block !important; }
+  .main-content { width: 100% !important; padding: 0 !important; }
+  .reports-page { gap: 12px !important; }
+  .panel { break-inside: avoid; box-shadow: none !important; border-color: #ddd !important; }
+  body { background: white !important; }
+}

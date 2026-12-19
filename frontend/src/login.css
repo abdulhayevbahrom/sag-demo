@@ -1,0 +1,21 @@
+.store-login { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 100svh; padding: 28px 18px; background: #423b32; }
+.store-login::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(#171a1ca6, #171a1ca6), url('./assets/login-rug.jpg') center / cover no-repeat; }
+.store-login__identity { position: absolute; top: clamp(28px, 6vw, 78px); left: clamp(24px, 6vw, 86px); }
+.store-login__card { width: min(100%, 510px); padding: clamp(30px, 4vw, 54px); border-radius: 25px; background: #fff; box-shadow: 0 30px 90px #1013136b; }
+.store-login__brands { display: flex; align-items: center; flex-direction: column; gap: 15px; }
+.store-login__platform { display: block; width: min(100%, 260px); height: auto; }
+.store-login__sag-logo { display: block; width: clamp(170px, 15vw, 285px); height: auto; filter: drop-shadow(0 4px 14px #ffffff6b); }
+.store-login__intro { margin: 29px 0 0; color: #61747c; font-size: 1rem; font-weight: 400; line-height: 1.5; text-align: center; }
+.store-login__form { display: grid; gap: 22px; margin-top: 30px; }
+.store-login__field { display: grid; gap: 9px; }
+.store-login__field label { color: #273942; font-size: .95rem; font-weight: 700; }
+.store-login__input { position: relative; }
+.store-login__input input:not([type='checkbox'], [type='radio']) { width: 100%; height: 44px; padding: 8px 15px; border: 2px solid #9b7dad; border-radius: 10px; color: #20343e; background: #fcf9fd; font: inherit; transition: border-color .15s, box-shadow .15s; }
+.store-login__input input#sag-password { padding-inline-end: 50px; }
+.store-login__input input::placeholder { color: #6f7880; }
+.store-login__input input:focus-visible { border-color: #6B2E8A; outline: 2px solid #6B2E8A; outline-offset: 1px; box-shadow: 0 0 0 4px #6B2E8A1a; }
+.store-login__toggle { position: absolute; inset-block: 4px; right: 4px; display: grid; place-items: center; width: 44px; border: 0; border-radius: 8px; color: #8899a0; background: transparent; cursor: pointer; }
+.store-login__toggle:hover { background: #F2E8F5; }
+.store-login__form .store-login__submit { min-height: 46px; margin-top: 5px; border-radius: 10px; background: linear-gradient(110deg, #6B2E8A, #7B399A); color: white; font-size: 1rem; font-weight: 700; box-shadow: 0 12px 24px #6B2E8A25; }
+.store-login__form .store-login__submit:hover:not(:disabled) { background: linear-gradient(110deg, #572371, #6B2E8A); }
+@media (max-width: 560px) { .store-login { padding: 110px 16px 24px; } .store-login__identity { top: 24px; left: 24px; } .store-login__card { padding: 28px 24px; border-radius: 20px; } .store-login__platform { width: 215px; } .store-login__sag-logo { width: 155px; } .store-login__intro { margin-top: 21px; font-size: .9rem; } .store-login__form { margin-top: 24px; gap: 17px; } }

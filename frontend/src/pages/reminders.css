@@ -1,0 +1,42 @@
+.reminders-page { width: 100%; min-width: 0; display: grid; gap: 12px; }
+.reminder-toolbar { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.reminder-toolbar > .ant-btn { flex: none; }
+.reminders-page button { cursor: pointer; font: inherit; }
+.reminder-filters { display: flex; flex: none; gap: 7px; overflow-x: auto; }
+.reminders-page .reminder-filters button { flex: none; height: 32px; min-height: 32px; border: 1px solid var(--line, #ddd); border-radius: 6px; background: var(--paper, #fff); padding: 0 8px; color: inherit; font-size: .8rem; line-height: 1.3; }
+.reminders-page .reminder-filters button.selected { background: #f1e6f6; border-color: var(--brand, #773697); color: var(--brand, #773697); font-weight: 700; }
+.reminder-filters span { margin-left: 4px; opacity: .7; }
+.reminder-toolbar .reminder-search { flex: 1 1 220px; min-width: 160px; height: 32px; min-height: 32px; padding: 0 9px; }
+.reminder-toolbar .reminder-search input.ant-input { height: 30px; min-height: 0; padding: 0; border: 0; background: transparent; box-shadow: none; font-size: .82rem; }
+.reminder-search svg { flex: none; width: 16px; height: 16px; }
+.reminder-list { display: grid; gap: 8px; }
+.reminder-card { display: flex; align-items: flex-start; gap: 12px; min-width: 0; padding: 14px 16px; border: 1px solid var(--line, #ddd); border-radius: 10px; background: var(--paper, #fff); }
+.reminder-check { flex: none; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; margin-top: 2px; border: 2px solid var(--brand, #773697); border-radius: 6px; background: white; color: white; }
+.reminder-check:disabled { cursor: default; opacity: .65; }
+.is-done .reminder-check { background: var(--brand, #773697); }
+.reminder-body { flex: 1; min-width: 0; }
+.reminder-body p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.reminder-body p.reminder-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.is-done .reminder-body p { color: var(--muted, #777); }
+.reminder-expand { margin: 5px 0 0; padding: 0; border: 0; background: none; color: var(--brand, #773697); font-size: .78rem !important; }
+.reminder-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; color: var(--muted, #777); font-size: .77rem; }
+.reminder-meta .due-date { color: dodgerblue; }
+.reminder-meta .overdue { color: #c0392b; font-weight: 700; }
+.reminder-meta .important { color: #ad6a00; font-weight: 700; }
+.reminder-actions { display: flex; flex: none; gap: 6px; }
+.reminder-actions button { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid; border-radius: 7px; transition: background .15s, border-color .15s, transform .15s; }
+.reminder-actions button:hover { transform: translateY(-1px); }
+.reminder-actions button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.reminder-actions .reminder-edit { background: #f3e8fa; border-color: #ddc4ec; color: #71318f; }
+.reminder-actions .reminder-edit:hover { background: #e9d5f5; border-color: #b785d1; }
+.reminder-actions .reminder-delete { background: #fff0ef; border-color: #f4c9c5; color: #c0392b; }
+.reminder-actions .reminder-delete:hover { background: #ffe0dd; border-color: #e89890; }
+.reminders-empty { text-align: center; color: var(--muted, #777); padding: 35px 15px; background: var(--paper, #fff); border-radius: 10px; }
+.reminder-form { display: grid; gap: 10px; }
+.reminder-form label { display: grid; gap: 5px; font-size: .8rem; font-weight: 600; }
+.ant-modal .reminder-form textarea { width: 100%; box-sizing: border-box; font-size: .82rem; font-weight: 400; resize: vertical; }
+.reminder-form-row .ant-picker, .reminder-form-row .ant-select { width: 100%; min-width: 0; font-weight: 400; }
+.reminder-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.reminder-form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+@media (max-width: 850px) { .reminder-toolbar { flex-wrap: wrap; } .reminder-filters { width: 100%; } .reminder-search { min-width: 0; } }
+@media (max-width: 600px) { .reminder-card { padding: 12px; gap: 8px; } }
