@@ -24,7 +24,8 @@ export const config = {
   host: process.env.HOST || '127.0.0.1',
   port: integer('PORT', 4000, 65535),
   trustProxyHops: integer('TRUST_PROXY_HOPS', 0, 10),
-  frontendOrigin: process.env.FRONTEND_ORIGIN || '',
+  // Bir nechta frontend manzili bo'lsa, vergul bilan ajrating (Vercel'ning bir nechta domeni bo'lishi mumkin).
+  frontendOrigins: (process.env.FRONTEND_ORIGIN || '').split(',').map(item => item.trim().replace(/\/+$/, '')).filter(Boolean),
   mongoUri: process.env.MONGODB_URI,
   jwtSecret: process.env.JWT_SECRET,
   telegramToken: process.env.TELEGRAM_BOT_TOKEN,

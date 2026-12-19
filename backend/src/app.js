@@ -25,7 +25,7 @@ export function createApp() {
   const server = createServer(app);
   const io = new Server(server, {
     serveClient: false, maxHttpBufferSize: 4096,
-    ...(config.frontendOrigin ? { cors: { origin: config.frontendOrigin } } : {})
+    ...(config.frontendOrigins.length ? { cors: { origin: config.frontendOrigins } } : {})
   });
   app.set('io', io);
   app.set('trust proxy', config.trustProxyHops);
@@ -41,9 +41,10 @@ export function createApp() {
       }
     }
   }));
-  if (config.frontendOrigin) app.use('/api', (req, res, next) => {
-    if (req.get('origin') !== config.frontendOrigin) return next();
-    res.set('Access-Control-Allow-Origin', config.frontendOrigin);
+  if (config.frontendOrigins.length) app.use('/api', (req, res, next) => {
+    const origin = req.get('origin');
+    if (!origin || !config.frontendOrigins.includes(origin)) return next();
+    res.set('Access-Control-Allow-Origin', origin);
     res.vary('Origin');
     if (req.method === 'OPTIONS') {
       res.set('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
