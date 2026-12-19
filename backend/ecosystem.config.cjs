@@ -1,6 +1,6 @@
 module.exports = {
   apps: [{
-    name: 'sag-backend',
+    name: 'sag-demo-backend',
     cwd: __dirname,
     script: 'src/server.js',
     instances: 1,
