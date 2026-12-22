@@ -26,6 +26,7 @@ export const config = {
   trustProxyHops: integer('TRUST_PROXY_HOPS', 0, 10),
   // Bir nechta frontend manzili bo'lsa, vergul bilan ajrating (Vercel'ning bir nechta domeni bo'lishi mumkin).
   frontendOrigins: (process.env.FRONTEND_ORIGIN || '').split(',').map(item => item.trim().replace(/\/+$/, '')).filter(Boolean),
+  trialDays: integer('TRIAL_DAYS', 10, 365),
   mongoUri: process.env.MONGODB_URI,
   jwtSecret: process.env.JWT_SECRET,
   telegramToken: process.env.TELEGRAM_BOT_TOKEN,

@@ -19,3 +19,6 @@
 .store-login__form .store-login__submit { min-height: 46px; margin-top: 5px; border-radius: 10px; background: linear-gradient(110deg, #6B2E8A, #7B399A); color: white; font-size: 1rem; font-weight: 700; box-shadow: 0 12px 24px #6B2E8A25; }
 .store-login__form .store-login__submit:hover:not(:disabled) { background: linear-gradient(110deg, #572371, #6B2E8A); }
 @media (max-width: 560px) { .store-login { padding: 110px 16px 24px; } .store-login__identity { top: 24px; left: 24px; } .store-login__card { padding: 28px 24px; border-radius: 20px; } .store-login__platform { width: 215px; } .store-login__sag-logo { width: 155px; } .store-login__intro { margin-top: 21px; font-size: .9rem; } .store-login__form { margin-top: 24px; gap: 17px; } }
+.store-login__switch { margin: 2px 0 0; color: #61747c; font-size: .93rem; text-align: center; }
+.store-login__switch button { padding: 0; border: 0; background: none; color: #6B2E8A; font: inherit; font-weight: 700; cursor: pointer; }
+.store-login__switch button:hover { text-decoration: underline; }

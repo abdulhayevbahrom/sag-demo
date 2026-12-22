@@ -8,7 +8,7 @@ import { Button, Feedback } from './ui';
 import tizimplusLogo from './assets/tizimplus.svg';
 import './login.css';
 
-export default function Login() {
+export default function Login({ onRegister }) {
   const dispatch = useDispatch();
   const [login, { isLoading, error, reset }] = useLoginMutation();
   const [showPassword, setShowPassword] = useState(false);
@@ -34,7 +34,7 @@ export default function Login() {
         <div className="store-login__brands">
           <img className="store-login__platform" src={tizimplusLogo} width="420" height="126" alt="TizimPlus" />
         </div>
-        <h1 id="login-heading" className="store-login__intro">SAG gilamlari boshqaruv tizimiga kiring</h1>
+        <h1 id="login-heading" className="store-login__intro">Gilam do‘koni boshqaruv tizimiga kiring</h1>
 
         <form className="store-login__form" onSubmit={submit} onChange={() => error && reset()}>
           <div className="store-login__field">
@@ -62,6 +62,7 @@ export default function Login() {
           <Button type="submit" className="store-login__submit" disabled={isLoading}>
             {isLoading ? 'Kirilmoqda…' : 'Kirish'}
           </Button>
+          {onRegister && <p className="store-login__switch">Do‘koningiz yo‘qmi? <button type="button" onClick={onRegister}>Bepul ro‘yxatdan o‘tish</button></p>}
         </form>
       </section>
     </main>

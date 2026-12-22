@@ -689,3 +689,6 @@ select { appearance: auto; }
 .logo-placeholder { display: grid; place-items: center; width: 100%; max-width: 150px; min-height: 46px; padding: 8px 12px; border: 1.5px dashed currentColor; border-radius: 10px; font-size: .95rem; font-weight: 600; letter-spacing: .02em; opacity: .85; }
 .brand .logo-placeholder { color: #fff; }
 .logo-placeholder--login { width: clamp(150px, 14vw, 220px); max-width: none; min-height: 56px; color: #fff; background: #00000033; backdrop-filter: blur(4px); }
+
+.trial-banner { padding: 9px 18px; background: #F2E8F5; color: #4d2063; font-size: .9rem; font-weight: 600; text-align: center; }
+.trial-banner.is-expired { background: #fdecec; color: #8f1d1d; }

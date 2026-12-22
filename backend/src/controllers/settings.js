@@ -38,8 +38,8 @@ export async function settings(req, res) {
 
 export async function updateSettings(req, res) {
   const values = settingsSchema.parse(req.body);
-  if (values.telegramEnabled && !telegramConfigured()) {
-    throw new HttpError(422, 'Serverda Telegram bot tokeni va chat identifikatorini belgilang.');
+  if (values.telegramEnabled && !(telegramConfigured() && (await Shop.exists({ _id: currentShop(), primary: true })))) {
+    throw new HttpError(422, 'Telegram hisobotlari bu do‘kon uchun yoqilmagan. Administrator bilan bog‘laning.');
   }
   const row = await mongoose.connection.transaction(async session => {
     const before = await Settings.findOne().session(session).lean();

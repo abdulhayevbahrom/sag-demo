@@ -40,6 +40,7 @@ export const api = createApi({
     login: build.mutation({
       query: body => ({ url: 'auth/login', method: 'POST', body }),
     }),
+    register: build.mutation({ query: body => ({ url: 'auth/register', method: 'POST', body }) }),
     logout: build.mutation({ query: () => ({ url: 'auth/logout', method: 'POST' }) }),
     me: build.query({ query: () => 'auth/me' }),
     employees: build.query({ query: () => 'employees', providesTags: ['Employees'] }),
@@ -117,7 +118,7 @@ export const api = createApi({
 });
 
 export const {
-  useLoginMutation, useMeQuery, useEmployeesQuery, useAttendanceQuery, useSetAttendanceMutation, useClearAttendanceMutation, useSaveEmployeeMutation, useReportQuery,
+  useLoginMutation, useRegisterMutation, useMeQuery, useEmployeesQuery, useAttendanceQuery, useSetAttendanceMutation, useClearAttendanceMutation, useSaveEmployeeMutation, useReportQuery,
   usePayrollQuery, usePayrollHistoryQuery, usePaySalaryMutation, useEditSalaryPaymentMutation, useDeleteSalaryPaymentMutation, useAddPayrollAdjustmentMutation, useAuditQuery, useSettingsQuery, useSaveSettingsMutation,
   useReceiptSettingsQuery, useRemindersQuery, useAddReminderMutation, useUpdateReminderMutation, useDeleteReminderMutation,
 } = api;

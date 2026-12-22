@@ -13,6 +13,7 @@ import { api, tagTypes, useMeQuery } from './api';
 import { clearSession, setSession, useAuth } from './auth';
 import { Button, Pending } from './ui';
 import Login from './Login';
+import Register from './Register';
 
 const adminPage = name => lazy(() => import('./pages/Admin').then(module => ({ default: module[name] })));
 const commercePage = name => lazy(() => import('./pages/Commerce').then(module => ({ default: module[name] })));
@@ -193,6 +194,17 @@ function PersistentPages({ items, location, user }) {
   </>;
 }
 
+function TrialBanner({ trial }) {
+  if (!trial) return null;
+  const days = Math.max(0, Math.ceil((new Date(trial.endsAt).getTime() - Date.now()) / 86_400_000));
+  const expired = trial.expired || new Date(trial.endsAt).getTime() <= Date.now();
+  return <div className={`trial-banner${expired ? ' is-expired' : ''}`} role="status">
+    {expired
+      ? 'Sinov muddati tugadi. Ma’lumotlaringiz saqlangan, ularni faqat ko‘rish mumkin. Davom etish uchun biz bilan bog‘laning.'
+      : `Sinov muddati: ${days} kun qoldi. Tizimning barcha imkoniyatlari ochiq.`}
+  </div>;
+}
+
 function AppShell() {
   const { user, token } = useAuth();
   const dispatch = useDispatch();
@@ -257,6 +269,7 @@ function AppShell() {
       <div className="sidebar-footer">Powered by TizimPlus</div>
     </aside>
     <div className="app-workspace">
+      <TrialBanner trial={me.data?.trial ?? user.trial} />
       <header className="topbar">
         <div className="topbar-start">
           <Button variant="icon" className="mobile-menu" onClick={() => window.matchMedia('(max-width: 760px)').matches ? setDrawer(value => !value) : setPosSidebarOpen(value => !value)} aria-label="Menyu" aria-controls="main-navigation" aria-expanded={drawer || isPos && posSidebarOpen}><Menu size={22} /></Button>
@@ -287,5 +300,7 @@ function AppShell() {
 
 export default function App() {
   const { token, user } = useAuth();
-  return token && user ? <AppShell /> : <Login />;
+  const [registering, setRegistering] = useState(false);
+  if (token && user) return <AppShell />;
+  return registering ? <Register onLogin={() => setRegistering(false)} /> : <Login onRegister={() => setRegistering(true)} />;
 }

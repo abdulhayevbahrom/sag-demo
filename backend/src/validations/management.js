@@ -16,6 +16,13 @@ export const fields = z.object({
 }).strict();
 
 export const login = z.object({ username, password: z.string().min(1).max(200) }).strict();
+export const register = z.object({
+  shopName: z.string().trim().min(2, 'Do‘kon nomini kiriting.').max(80),
+  phone: z.string().trim().max(30).regex(/^[0-9+()\-\s]*$/, 'Telefon raqami noto‘g‘ri.').optional().default(''),
+  name: z.string().trim().min(2, 'Ismingizni kiriting.').max(100),
+  username,
+  password: z.string().min(8, 'Parol kamida 8 belgidan iborat bo‘lsin.').max(200)
+}).strict();
 export const month = z.string().regex(/^[2-9]\d{3}-(0[1-9]|1[0-2])$/, 'Oyni YYYY-MM formatida kiriting.');
 export const attendanceValue = z.object({ value: z.number().min(0).max(1).refine(value => Math.abs(value * 100 - Math.round(value * 100)) < 0.000001, 'Ikki xonagacha kasr kiriting.') }).strict();
 export const payrollPayment = z.object({

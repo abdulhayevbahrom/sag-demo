@@ -20,13 +20,22 @@ export async function assertShopActive(shopId) {
   const key = String(shopId);
   let entry = shopStatusCache.get(key);
   if (!entry || entry.expiresAt <= Date.now()) {
-    const shop = await Shop.findById(shopId).select('status').lean();
-    entry = { status: shop?.status, expiresAt: Date.now() + 5000 };
+    const shop = await Shop.findById(shopId).select('status trialEndsAt').lean();
+    entry = { status: shop?.status, trialEndsAt: shop?.trialEndsAt, expiresAt: Date.now() + 5000 };
     shopStatusCache.set(key, entry);
   }
   if (!entry.status) throw new HttpError(401, 'Tizimga qayta kiring.');
   if (entry.status === 'blocked') throw new HttpError(403, 'Do‘kon hisobi bloklangan. Administrator bilan bog‘laning.');
+  return trialState(entry);
 }
+
+// Sinov muddatidagi do‘kon uchun tugash sanasi; muddat tugagach faqat ko‘rish rejimi.
+export function trialState({ status, trialEndsAt }) {
+  if (status !== 'trial' || !trialEndsAt) return null;
+  return { endsAt: trialEndsAt, expired: trialEndsAt.getTime() <= Date.now() };
+}
+
+export function clearShopStatusCache(shop) { if (shop) shopStatusCache.delete(String(shop)); else shopStatusCache.clear(); }
 
 export function withinEmployeeAccessWindow(now, start = '07:00', end = '17:00') {
   const time = tashkentClock.format(now);
@@ -56,9 +65,9 @@ export function issueToken(employee) {
   });
 }
 
-export function publicUser(employee) {
+export function publicUser(employee, trial = null) {
   const { _id, name, username, role } = employee;
-  return { _id, shop: String(employee.shop), name, username, role, sections: effectiveSections(employee) };
+  return { _id, shop: String(employee.shop), name, username, role, sections: effectiveSections(employee), trial };
 }
 
 export async function authenticate(token) {
@@ -74,14 +83,17 @@ export async function authenticate(token) {
   if (!employee?.active || employee.tokenVersion !== claims.ver) {
     throw new HttpError(401, 'Tizimga qayta kiring.');
   }
-  await assertShopActive(employee.shop);
+  const trial = await assertShopActive(employee.shop);
   await checkEmployeeAccess(employee);
-  return { ...publicUser(employee), expiresAt: claims.exp * 1000 };
+  return { ...publicUser(employee, trial), expiresAt: claims.exp * 1000 };
 }
 
 export async function auth(req, res, next) {
   const [, token] = /^Bearer (\S+)$/i.exec(req.get('authorization') || '') || [];
   req.user = await authenticate(token);
+  if (req.user.trial?.expired && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.path !== '/auth/logout') {
+    throw new HttpError(403, 'Sinov muddati tugadi: ma’lumotlarni faqat ko‘rish mumkin. Davom etish uchun biz bilan bog‘laning.');
+  }
   // Shundan keyingi barcha so‘rovlar faqat shu do‘kon ma’lumotlari bilan ishlaydi.
   runInShop(req.user.shop, () => next());
 }

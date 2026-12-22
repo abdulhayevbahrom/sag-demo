@@ -142,6 +142,35 @@ test('Do‘konlar ma’lumoti bir-biridan to‘liq ajratilgan', { skip: !uri, ti
     } finally { socketA.close(); socketB.close(); }
   });
 
+  await t.test('ro‘yxatdan o‘tish va sinov muddati', async () => {
+    const { Shop } = await import('../src/models/shop.js');
+    const body = { shopName: 'Yangi do‘kon', phone: '+998 90 111 22 33', name: 'Ega', username: 'yangi-ega', password: 'parol-12345' };
+    const registered = await request('auth/register', { method: 'POST', body, status: 201 });
+    assert.equal(registered.user.role, 'admin');
+    assert.equal(registered.user.trial.expired, false);
+    const shop = await Shop.findById(registered.user.shop).lean();
+    assert.equal(shop.status, 'trial');
+    assert.ok(shop.trialEndsAt > new Date(Date.now() + 9 * 86_400_000));
+    // Yangi do‘kon bo‘sh, boshqa do‘konlar ma’lumotini ko‘rmaydi.
+    assert.deepEqual(await request('products', { token: registered.token }), []);
+    assert.equal((await request('settings', { token: registered.token })).shopName, 'Yangi do‘kon');
+    assert.deepEqual((await request('employees', { token: registered.token })).map(item => item.username), ['yangi-ega']);
+    // Login band bo‘lsa, parol qisqa bo‘lsa yoki maydon ortiqcha bo‘lsa rad etiladi.
+    await request('auth/register', { method: 'POST', body, status: 409 });
+    await request('auth/register', { method: 'POST', body: { ...body, username: 'admin-a' }, status: 409 });
+    await request('auth/register', { method: 'POST', body: { ...body, username: 'boshqa', password: '123' }, status: 422 });
+    // Sinov muddati tugagach: o‘qish mumkin, yozish yopiladi.
+    await Shop.updateOne({ _id: registered.user.shop }, { trialEndsAt: new Date(Date.now() - 1000) });
+    await new Promise(resolve => setTimeout(resolve, 5200));
+    assert.equal((await request('auth/me', { token: registered.token })).trial.expired, true);
+    assert.deepEqual(await request('products', { token: registered.token }), []);
+    await request('employees', { token: registered.token, method: 'POST', status: 403,
+      body: { name: 'Sotuvchi', username: 'sotuvchi-1', password: 'parol-12345', role: 'seller' } });
+    await request('auth/logout', { token: registered.token, method: 'POST', status: 204 });
+    // Faol (to‘langan) do‘konda muddat ta’sir qilmaydi.
+    await Shop.updateOne({ _id: registered.user.shop }, { status: 'active' });
+  });
+
   await t.test('bloklangan do‘kon kira olmaydi', async () => {
     const { Shop } = await import('../src/models/shop.js');
     const a = await request('auth/login', { method: 'POST', body: { username: 'admin-a', password } });

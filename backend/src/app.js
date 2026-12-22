@@ -6,7 +6,7 @@ import helmet from 'helmet';
 import mongoose from 'mongoose';
 import { Server } from 'socket.io';
 import { config } from './config.js';
-import { login, logout, me } from './controllers/auth.js';
+import { login, logout, me, register } from './controllers/auth.js';
 import { productImage } from './controllers/product-images.js';
 import { validateId } from './validations/commerce.js';
 import { auth, authenticate, loginLimit } from './middlewares/auth.js';
@@ -64,6 +64,8 @@ export function createApp() {
     res.status(online ? 200 : 503).json({ ok: online });
   });
   app.post('/api/auth/login', loginLimit(), login);
+  // Spam do‘konlar yaratilmasligi uchun: bir IP'dan soatiga 5 ta.
+  app.post('/api/auth/register', loginLimit({ perIp: 5, perAccount: 5, interval: 60 * 60 * 1000 }), register);
   app.get('/api/product-images/:id', validateId, productImage);
   app.use('/api', auth);
   app.get('/api/auth/me', me);
