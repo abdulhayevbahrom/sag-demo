@@ -68,6 +68,9 @@ test('super-admin paneli: do‘konlarni boshqarish, eksport, tozalash va o‘chi
     assert.equal(row.expired, true);
     assert.equal(row.employees, 1);
     assert.equal(shops.find(shop => shop.primary).employees, 1);
+    // Kirish (login) faollik sifatida yoziladi; hech kim kirmagan do‘konda faollik yo‘q.
+    assert.ok(shops.find(shop => shop.primary).lastActivity);
+    assert.equal(row.lastActivity, null);
   });
 
   await t.test('sinovni uzaytirish, faollashtirish, bloklash', async () => {

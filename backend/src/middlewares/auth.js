@@ -35,6 +35,15 @@ export function trialState({ status, trialEndsAt }) {
   return { endsAt: trialEndsAt, expired: trialEndsAt.getTime() <= Date.now() };
 }
 
+// Do‘kon faolligini daqiqada ko‘pi bilan bir marta yozamiz (har so‘rovda bazaga yozmaslik uchun).
+const touched = new Map();
+export async function touchShop(shopId) {
+  const key = String(shopId);
+  if (Date.now() - (touched.get(key) ?? 0) < 60_000) return;
+  touched.set(key, Date.now());
+  await Shop.updateOne({ _id: shopId }, { $set: { lastActiveAt: new Date() } });
+}
+
 export function clearShopStatusCache(shop) { if (shop) shopStatusCache.delete(String(shop)); else shopStatusCache.clear(); }
 
 export function withinEmployeeAccessWindow(now, start = '07:00', end = '17:00') {
@@ -94,6 +103,8 @@ export async function auth(req, res, next) {
   if (req.user.trial?.expired && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.path !== '/auth/logout') {
     throw new HttpError(403, 'Sinov muddati tugadi: ma’lumotlarni faqat ko‘rish mumkin. Davom etish uchun biz bilan bog‘laning.');
   }
+  // `/auth/me` har 30 soniyada o‘zi so‘raladi: bu foydalanuvchi faolligi emas.
+  if (!(req.method === 'GET' && req.path === '/auth/me')) touchShop(req.user.shop).catch(() => {});
   // Shundan keyingi barcha so‘rovlar faqat shu do‘kon ma’lumotlari bilan ishlaydi.
   runInShop(req.user.shop, () => next());
 }

@@ -85,7 +85,7 @@ export async function listShops(_req, res) {
     ...shop,
     expired: shop.status === 'trial' && shop.trialEndsAt ? shop.trialEndsAt.getTime() <= Date.now() : false,
     employees: employees.get(String(shop._id)) ?? 0,
-    lastActivity: last.get(String(shop._id)) ?? null,
+    lastActivity: [shop.lastActiveAt, last.get(String(shop._id))].filter(Boolean).sort((a, b) => b - a)[0] ?? null,
   })));
 }
 
