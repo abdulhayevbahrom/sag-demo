@@ -1,4 +1,4 @@
-# SAG gilam do‘koni
+# Gilam do‘koni
 
 Sotuvchilar telefondan savdo qiladi va mijozdan olgan to‘lovini qayd etadi. Admin savdo, ombor va hisobotlarni ko‘radi. Omborchi mahsulotlarni va sanoqlarni yuritadi. Tan narxi, mahsulot xarajati va foyda faqat admin hisobidan olinadi.
 
@@ -20,7 +20,7 @@ npm ci
 cp backend/.env.example backend/.env
 ```
 
-`backend/.env` faylida `MONGODB_URI` va `JWT_SECRET` ni belgilang. Atlas URI ichida SAG uchun alohida ma’lumotlar bazasi nomini yozing. Atlas tarmoq ro‘yxatiga ilova serverining IP manzilini kiriting. Maxfiy qiymatlarni muhit o‘zgaruvchilarida saqlang. Birinchi ishga tushirishda `npm run seed` interaktiv ravishda `SAG Owner` hisobining parolini so‘raydi va `admin` loginini MongoDBga yozadi. Mavjud administrator hisobi bo‘lsa, yangi hisob yaratilmaydi.
+`backend/.env` faylida `MONGODB_URI` va `JWT_SECRET` ni belgilang. Atlas URI ichida loyiha uchun alohida ma’lumotlar bazasi nomini yozing. Atlas tarmoq ro‘yxatiga ilova serverining IP manzilini kiriting. Maxfiy qiymatlarni muhit o‘zgaruvchilarida saqlang. Birinchi ishga tushirishda `npm run seed` interaktiv ravishda `SAG Owner` hisobining parolini so‘raydi va `admin` loginini MongoDBga yozadi. Mavjud administrator hisobi bo‘lsa, yangi hisob yaratilmaydi.
 
 ```sh
 npm run seed

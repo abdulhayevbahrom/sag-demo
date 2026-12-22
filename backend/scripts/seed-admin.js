@@ -11,7 +11,7 @@ import { password as passwordSchema } from '../src/validations/management.js';
 
 try {
   await connectDatabase();
-  const shop = (await Shop.findOne({ primary: true })) ?? (await Shop.create({ name: 'SAG Gilam', status: 'active', primary: true }));
+  const shop = (await Shop.findOne({ primary: true })) ?? (await Shop.create({ name: 'Gilam do‘kon', status: 'active', primary: true }));
   enterShop(shop._id);
   if (await Employee.exists({ role: 'admin' })) {
     console.log('Administrator hisobi MongoDBda mavjud. Yangi hisob yaratilmadi.');
@@ -24,7 +24,7 @@ try {
     } finally {
       input.close();
     }
-    await Employee.create({ name: 'SAG Owner', username: 'admin', role: 'admin', passwordHash: await hashPassword(password) });
+    await Employee.create({ name: 'Egasi', username: 'admin', role: 'admin', passwordHash: await hashPassword(password) });
     console.log('Owner hisobi MongoDBda yaratildi.');
   }
 } catch (error) {

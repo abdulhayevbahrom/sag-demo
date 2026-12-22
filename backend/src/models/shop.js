@@ -12,6 +12,8 @@ const schema = new Schema({
   // Eski yagona do‘kon (migratsiya) va Telegram bot shu do‘konga bog‘langan.
   primary: { type: Boolean, default: false },
   note: { type: String, trim: true, default: '' },
+  // Bloklashdan oldingi holat: blokdan chiqarilganda shu holatga qaytadi (sinov muddati yo‘qolmaydi).
+  statusBeforeBlock: { type: String, enum: ['trial', 'active'] },
 }, { timestamps: true, versionKey: false, tenant: false });
 schema.index({ primary: 1 }, { unique: true, partialFilterExpression: { primary: true } });
 schema.index({ status: 1, trialEndsAt: 1 });

@@ -221,7 +221,7 @@ export async function exportProducts(req, res) {
   }
   const widths = [6, Math.min(38, Math.max(28, ...products.map(product => (product.categoryItem?.[0]?.name?.length ?? 0) + 3))), 30, 14, 18, 12, 4, 12, 10, 12, 12, 12, 15, ...(admin ? [17] : []), 17, 11];
   const centerColumns = [0, 3, 5, 6, 7, 9, 10, 11, 12, 13, ...(admin ? [14] : [])];
-  res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').attachment('SAG-mahsulotlar.xlsx')
+  res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').attachment('Gilam-mahsulotlar.xlsx')
     .send(styledWorkbook(rows, widths, 'Mahsulotlar', { naturalNumbers: true, centerColumns }));
 }
 

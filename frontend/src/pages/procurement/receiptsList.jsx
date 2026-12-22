@@ -104,7 +104,7 @@ export function ReceiptsPage() {
     if (paymentStatus) params.set('paymentStatus', paymentStatus);
     if (search.search) params.set('search', search.search);
     const period = `${dateRange?.[0]?.format('YYYY-MM-DD') || 'boshi'}-${dateRange?.[1]?.format('YYYY-MM-DD') || 'hozir'}`;
-    downloadApi(`procurement/receipts/export?${params}`, token, `SAG-kirimlar-${period}.xlsx`).catch(error => setExportError(error.message));
+    downloadApi(`procurement/receipts/export?${params}`, token, `Gilam-kirimlar-${period}.xlsx`).catch(error => setExportError(error.message));
   }
   const filterControls = () => <>
     <DatePicker.RangePicker value={dateRange} onChange={value => { setDateRange(value); search.setPage(1); }} locale={calendarLocale} format="DD.MM.YYYY" placeholder={['Boshlanish sanasi', 'Tugash sanasi']} aria-label="Kirim sanalari oralig‘i" allowClear inputReadOnly />
@@ -136,7 +136,7 @@ export function ReceiptsPage() {
           { key: 'category', label: 'Kategoriya', render: row => row.categoryNames?.join(', ') || '—' },
           { key: 'receivedAt', label: 'Sana', render: row => dayjs(row.receivedAt).format('DD.MM.YYYY') }, { key: 'supplierName', label: 'Yetkazib beruvchi', render: row => <strong>{row.kind === 'purchase' ? supplierLabel(row) : kinds[row.kind]}</strong> },
           { key: 'debt', label: 'Qolgan qarz', align: 'end', render: row => row.kind === 'production' || row.status !== 'posted' ? '—' : <strong className={row.total > row.settled ? 'receipt-history-debt' : ''}>{row.currency === 'USD' ? receiptUsd(row.total - row.settled, row) : `${number(row.total - row.settled)} so‘m`}</strong> },
-          { key: 'actions', label: 'Amallar', align: 'end', render: row => <div className="receipt-history-actions"><Button variant="secondary" onClick={() => setSelected(row._id)} aria-label={`${row.number} — Ko‘rish`}><Eye size={16} /> Ko‘rish</Button><Button variant="secondary" onClick={() => downloadApi(`procurement/receipts/${row._id}/export`, token, `SAG-kirim-${row.number}.xlsx`).catch(error => setExportError(error.message))} aria-label={`${row.number} — Excelga yuklash`}><Download size={16} /> Excel</Button>{row.status === 'posted' && !row.legacyReceipt && <Button variant="secondary" onClick={() => setEditing(row)} aria-label={`${row.number} — Tahrirlash`}>Tahrirlash</Button>}</div> },
+          { key: 'actions', label: 'Amallar', align: 'end', render: row => <div className="receipt-history-actions"><Button variant="secondary" onClick={() => setSelected(row._id)} aria-label={`${row.number} — Ko‘rish`}><Eye size={16} /> Ko‘rish</Button><Button variant="secondary" onClick={() => downloadApi(`procurement/receipts/${row._id}/export`, token, `Gilam-kirim-${row.number}.xlsx`).catch(error => setExportError(error.message))} aria-label={`${row.number} — Excelga yuklash`}><Download size={16} /> Excel</Button>{row.status === 'posted' && !row.legacyReceipt && <Button variant="secondary" onClick={() => setEditing(row)} aria-label={`${row.number} — Tahrirlash`}>Tahrirlash</Button>}</div> },
         ]} /></DataBlock>
         <div className="receipt-history-footer"><span>Jami: {number(query.data?.total ?? 0)} ta hujjat</span></div>
         <Pager query={query} onChange={search.setPage} />

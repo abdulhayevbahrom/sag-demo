@@ -242,7 +242,7 @@ export function ProductsPage() {
     setExportError('');
     try {
       const params = new URLSearchParams({ search: search.trim(), ...filters });
-      await downloadApi(`products/export?${params}`, token, 'SAG-mahsulotlar.xlsx');
+      await downloadApi(`products/export?${params}`, token, 'Gilam-mahsulotlar.xlsx');
     } catch (error) { setExportError(error.message); }
     finally { setExportBusy(false); }
   }

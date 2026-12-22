@@ -23,7 +23,7 @@ try {
     console.log(legacy.length ? 'Bajarish uchun --apply bilan qayta ishga tushiring.' : '');
   } else {
     let shop = await Shop.findOne({ primary: true });
-    shop ??= await Shop.create({ name: rawSettings?.shopName || 'SAG Gilam', phone: rawSettings?.shopPhone || '', status: 'active', primary: true });
+    shop ??= await Shop.create({ name: rawSettings?.shopName || 'Gilam do‘kon', phone: rawSettings?.shopPhone || '', status: 'active', primary: true });
     for (const model of Object.values(mongoose.models)) {
       if (!model.schema.path('shop') || model.modelName === 'Settings') continue;
       const result = await model.collection.updateMany({ shop: { $exists: false } }, { $set: { shop: shop._id } });

@@ -1,7 +1,7 @@
 {
-  "name": "SAG gilamlari",
-  "short_name": "SAG gilamlari",
-  "description": "SAG gilam do‘konining savdo va ombor boshqaruv tizimi",
+  "name": "Gilam do‘kon",
+  "short_name": "Gilam do‘kon",
+  "description": "Gilam do‘konining savdo va ombor boshqaruv tizimi",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

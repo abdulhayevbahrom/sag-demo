@@ -450,7 +450,7 @@ export function AuditPage() {
     setExportError('');
     const params = new URLSearchParams({ search: appliedSearch, action: action === 'all' ? '' : action, employee,
       from: dateRange?.[0]?.format('YYYY-MM-DD') || '', to: dateRange?.[1]?.format('YYYY-MM-DD') || '' });
-    downloadApi(`audit/export?${params}`, token, 'SAG-amallar-tarixi.xlsx').catch(error => setExportError(error.message));
+    downloadApi(`audit/export?${params}`, token, 'Gilam-amallar-tarixi.xlsx').catch(error => setExportError(error.message));
   };
   const filterControls = () => <>
     <AntSelect size="small" aria-label="Amal turi" value={action} onChange={value => { setAction(value); setPage(1); }} options={[{ value: 'all', label: 'Barcha amallar' }, ...actions.map(value => ({ value, label: auditActions[value] || 'Boshqa amal' }))]} />

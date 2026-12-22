@@ -155,7 +155,7 @@ export async function exportReceipt(req, res) {
   const document = await ReceiptDocument.findById(req.params.id).populate('supplier', 'name phone')
     .populate({ path: 'lines.product', select: 'color category', populate: { path: 'category', select: 'name' } }).lean();
   if (!document) fail(404, 'Kirim hujjati topilmadi.');
-  const filename = `SAG-kirim-${String(document.number).replace(/[^a-zA-Z0-9-]/g, '')}.xlsx`;
+  const filename = `Gilam-kirim-${String(document.number).replace(/[^a-zA-Z0-9-]/g, '')}.xlsx`;
   res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').attachment(filename).send(receiptWorkbook([document], `Kirim hujjati · ${document.number}`));
 }
 
@@ -164,7 +164,7 @@ export async function exportReceipts(req, res) {
   const documents = await ReceiptDocument.find(filter).sort({ receivedAt: 1, createdAt: 1, _id: 1 }).populate('supplier', 'name phone')
     .populate({ path: 'lines.product', select: 'color category', populate: { path: 'category', select: 'name' } }).lean();
   const from = req.query.from || 'boshi', to = req.query.to || 'hozir';
-  res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').attachment(`SAG-kirimlar-${from}-${to}.xlsx`).send(receiptWorkbook(documents, `Kirimlar · ${from} — ${to}`));
+  res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').attachment(`Gilam-kirimlar-${from}-${to}.xlsx`).send(receiptWorkbook(documents, `Kirimlar · ${from} — ${to}`));
 }
 
 export async function createReceipt(req, res) {

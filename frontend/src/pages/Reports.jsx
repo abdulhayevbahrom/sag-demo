@@ -335,7 +335,7 @@ export default function ReportsPage({ user }) {
   async function exportCsv() {
     if (!data || error || downloading) return;
     setDownloadError(null); setDownloading(true);
-    try { await downloadApi(`reports/export?${new URLSearchParams(params)}`, token, `SAG-${period.from}-${period.to}.csv`); }
+    try { await downloadApi(`reports/export?${new URLSearchParams(params)}`, token, `Gilam-${period.from}-${period.to}.csv`); }
     catch (downloadFailure) { setDownloadError(downloadFailure); }
     finally { setDownloading(false); }
   }

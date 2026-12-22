@@ -66,7 +66,7 @@ attendance.index({ date: 1 });
 export const Attendance = model('Attendance', attendance);
 
 const settingsSchema = new Schema({
-  shopName: { type: String, default: 'SAG Gilam' },
+  shopName: { type: String, default: 'Gilam do‘kon' },
   shopPhone: { type: String, default: '' },
   shopAddress: { type: String, default: '' },
   autoPrintReceipt: { type: Boolean, default: true },

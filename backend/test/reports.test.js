@@ -220,7 +220,7 @@ test('CSV includes gross and net cash, daily rows and a matching totals row, whi
     const res = { type(value) { this.contentType = value; return this; }, attachment(value) { this.filename = value; return this; }, send(value) { this.body = value; } };
     await exportReport({ user: { role, _id: seller }, query: { ...period, seller: other } }, res);
     assert.equal(res.contentType, 'text/csv');
-    assert.equal(res.filename, 'SAG-2026-11-26-2026-11-28.csv');
+    assert.equal(res.filename, 'Gilam-2026-11-26-2026-11-28.csv');
     assert.ok(res.body.startsWith('\uFEFF'));
     const rows = res.body.slice(1).split('\r\n').map(line => line.split(',').map(cell => cell.slice(1, -1)));
     assert.equal(rows.length, 5);

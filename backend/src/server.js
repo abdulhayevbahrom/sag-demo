@@ -18,7 +18,7 @@ try {
   });
   const jobTimer = startJobs(app);
   const stopTelegramBot = startTelegramBot();
-  logger.info(`SAG API http://${config.host}:${server.address().port}`);
+  logger.info(`Gilam API http://${config.host}:${server.address().port}`);
 
   let stopping = false;
   async function stop() {
@@ -40,7 +40,7 @@ try {
   process.once('SIGTERM', stop);
 } catch (error) {
   const known = /^(?:backend\/\.env|JWT_SECRET|MongoDB replica set|Do‘konlarga)/.test(error.message);
-  logger.error(known ? error.message : 'SAG server ishga tushmadi', known ? {} : { error });
+  logger.error(known ? error.message : 'Server ishga tushmadi', known ? {} : { error });
   await mongoose.disconnect();
   process.exitCode = 1;
 }

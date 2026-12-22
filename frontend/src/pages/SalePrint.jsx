@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { dateTimeNumeric, number } from "../ui.jsx";
-import sagLogo from "../assets/sag-logo.png";
 import { prettyUnit, areaLabel } from "./commerceShared.jsx";
 
 const methods = { cash: "Naqd", card: "Karta", transfer: "O‘tkazma" };
@@ -34,8 +33,7 @@ export default function SalePrint({ sale, settings, onDone }) {
   return createPortal(
     <div className="sale-print-ticket">
       <header>
-        <img ref={logoRef} src={sagLogo} alt="SAG logotipi" width="504" height="162" />
-        <strong>{settings?.shopName || "SAG Gilam"}</strong>
+        <strong>{settings?.shopName || "Gilam do‘kon"}</strong>
         {settings?.shopAddress && <span>Manzil: {settings.shopAddress}</span>}
         {settings?.shopPhone && <span>Tel: {settings.shopPhone}</span>}
         <span>To‘lov cheki</span>

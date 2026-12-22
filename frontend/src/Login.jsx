@@ -62,7 +62,7 @@ export default function Login({ onRegister }) {
           <Button type="submit" className="store-login__submit" disabled={isLoading}>
             {isLoading ? 'Kirilmoqda…' : 'Kirish'}
           </Button>
-          {onRegister && <p className="store-login__switch">Do‘koningiz yo‘qmi? <button type="button" onClick={onRegister}>Bepul ro‘yxatdan o‘tish</button></p>}
+          {onRegister && <p className="store-login__switch">Hisobingiz yo‘qmi? <button type="button" onClick={onRegister}>Bepul ro‘yxatdan o‘tish</button></p>}
         </form>
       </section>
     </main>

@@ -130,7 +130,7 @@ export async function exportSales(req, res) {
   const sources = sales.flatMap(sale => [sale._id, sale.reservation].filter(Boolean));
   const payments = sources.length ? await CashEntry.find({ source: { $in: sources }, type: { $in: ['sale', 'debt_payment', 'refund', 'reservation_deposit'] } }).sort({ createdAt: 1 }).lean() : [];
   const from = req.query.from || 'boshi', to = req.query.to || 'hozir';
-  res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').attachment(`SAG-savdolar-${from}-${to}.xlsx`)
+  res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').attachment(`Gilam-savdolar-${from}-${to}.xlsx`)
     .send(salesWorkbook(sales.map(sale => serialize(sale, req)), payments, `Savdo tarixi · ${from} — ${to}`));
 }
 
@@ -153,7 +153,7 @@ export async function soldProducts(req, res) {
 export async function exportSoldProducts(req, res) {
   const products = await soldProductsFor(req);
   const from = req.query.from, to = req.query.to;
-  res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').attachment(`SAG-sotilgan-gilamlar-${from}-${to}.xlsx`)
+  res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').attachment(`Gilam-sotilgan-gilamlar-${from}-${to}.xlsx`)
     .send(soldProductsWorkbook(products, from, to));
 }
 
@@ -162,7 +162,7 @@ export async function exportSale(req, res) {
   await sale.populate([{ path: 'customer', select: 'name phone' }, { path: 'organization', select: 'name phone' }, { path: 'lines.product', select: 'name barcode color unit width length category', populate: { path: 'category', select: 'name' } }]);
   const payments = await paymentHistory(sale);
   const number = String(sale.number || sale._id).replace(/[^a-zA-Z0-9-]/g, '');
-  res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').attachment(`SAG-savdo-${number}.xlsx`)
+  res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').attachment(`Gilam-savdo-${number}.xlsx`)
     .send(salesWorkbook([serialize(sale, req)], payments, `Savdo · ${sale.number || number}`));
 }
 

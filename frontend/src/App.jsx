@@ -118,7 +118,7 @@ function InstallButtons() {
     const url = URL.createObjectURL(new Blob([content], { type: 'application/internet-shortcut' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'SAG gilamlari.url';
+    link.download = 'Gilam do‘kon.url';
     document.body.appendChild(link);
     link.click();
     link.remove();

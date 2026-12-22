@@ -136,7 +136,7 @@ export function ReceiptDetails({ id, onClose, onEdit, supplierContext = false })
   return <Modal title={document?.number ?? 'Kirim hujjati'} onClose={onClose} width={1180} className="receipt-details-modal">
     <DataBlock query={query} rows={document ? [document] : []}>
       {document && <div className={`commerce-stack receipt-details${supplierContext ? ' receipt-details--supplier' : ''}`}>
-        {!supplierContext && <><div><Button variant="secondary" onClick={() => downloadApi(`procurement/receipts/${id}/export`, token, `SAG-kirim-${document.number}.xlsx`).catch(error => setExportError(error.message))}><Download size={16} /> Excelga yuklash</Button></div><Notice>{exportError}</Notice></>}
+        {!supplierContext && <><div><Button variant="secondary" onClick={() => downloadApi(`procurement/receipts/${id}/export`, token, `Gilam-kirim-${document.number}.xlsx`).catch(error => setExportError(error.message))}><Download size={16} /> Excelga yuklash</Button></div><Notice>{exportError}</Notice></>}
         <div className="receipt-details-heading"><span>Kirim hujjati tafsilotlari</span>
           <Badge tone={document.status === 'cancelled' ? 'danger' : 'success'}>{document.status === 'cancelled' ? 'Bekor qilingan' : 'Tasdiqlangan'}</Badge></div>
         {!supplierContext && <dl className="receipt-details-meta">

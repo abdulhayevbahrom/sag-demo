@@ -651,7 +651,7 @@ export function SalesPage() {
   function exportSoldModels() {
     const params = new URLSearchParams({ from: modelFilters.from, to: modelFilters.to });
     if (admin && modelFilters.seller) params.set('seller', modelFilters.seller);
-    downloadApi(`sales/products-summary/export?${params}`, token, `SAG-sotilgan-gilamlar-${modelFilters.from}-${modelFilters.to}.xlsx`).catch(error => setExportError(error.message));
+    downloadApi(`sales/products-summary/export?${params}`, token, `Gilam-sotilgan-gilamlar-${modelFilters.from}-${modelFilters.to}.xlsx`).catch(error => setExportError(error.message));
   }
   function exportFilteredSales() {
     const params = new URLSearchParams();
@@ -659,7 +659,7 @@ export function SalesPage() {
     if (filters.to) params.set('to', filters.to);
     if (admin && filters.seller) params.set('seller', filters.seller);
     if (search.trim()) params.set('search', search.trim());
-    downloadApi(`sales/export?${params}`, token, `SAG-savdolar-${filters.from || 'boshi'}-${filters.to || 'hozir'}.xlsx`).catch(error => setExportError(error.message));
+    downloadApi(`sales/export?${params}`, token, `Gilam-savdolar-${filters.from || 'boshi'}-${filters.to || 'hozir'}.xlsx`).catch(error => setExportError(error.message));
   }
   const sellerFilter = admin && <Field label="Xodim" className="product-filter sales-seller-filter"><Select size="small" value={filters.seller} onChange={event => { setFilters(previous => ({ ...previous, seller: event.target.value })); setPage(1); }}><option value="">Barcha xodimlar</option>{sellers.map(employee => <option key={employee._id} value={employee._id}>{employee.name}</option>)}</Select></Field>;
   const dateFilter = <Field label="Sana oralig‘i" className="product-filter sales-date-filter"><DatePicker.RangePicker size="small" locale={calendarLocale} format="DD.MM.YYYY" placeholder={['Dan', 'Gacha']} aria-label="Savdo sanalari oralig‘i" inputReadOnly allowClear classNames={{ popup: { root: 'expenses-calendar' } }}
@@ -699,7 +699,7 @@ export function SalesPage() {
         { key: 'status', label: 'Holat', render: saleState },
         { key: 'actions', label: 'Amallar', render: (sale) => <div className="commerce-actions">
           <TableAction label="Tafsilotlar" onClick={() => setSelected(sale)} />
-          <Button variant="secondary" className="btn-sm" onClick={() => downloadApi(`sales/${sale._id}/export`, token, `SAG-savdo-${saleNumber(sale)}.xlsx`).catch(error => setExportError(error.message))} aria-label={`${saleNumber(sale)} — Excelga yuklash`}><Download size={15} /> Excel</Button>
+          <Button variant="secondary" className="btn-sm" onClick={() => downloadApi(`sales/${sale._id}/export`, token, `Gilam-savdo-${saleNumber(sale)}.xlsx`).catch(error => setExportError(error.message))} aria-label={`${saleNumber(sale)} — Excelga yuklash`}><Download size={15} /> Excel</Button>
           <TableAction action="print" label={`${saleNumber(sale)} chekini qayta chiqarish`} onClick={() => setPrintSale(sale)} />
           {sale.lines?.some((line) => line.quantity > (line.returnedQuantity ?? 0)) && (user.role === 'admin' || idOf(sale.seller) === user._id) && <TableAction action="return" label="Qaytarish" onClick={() => setReturning(sale)} />}
         </div> },

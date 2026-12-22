@@ -80,6 +80,18 @@ test('super-admin paneli: do‘konlarni boshqarish, eksport, tozalash va o‘chi
     await request(`super/shops/${client._id}`, { token, method: 'PATCH', body: { status: 'active' } });
     await request('auth/login', { method: 'POST', body: { username: 'mijoz-ega', password } });
     await request(`super/shops/${client._id}`, { token, method: 'PATCH', body: { status: 'paused' }, status: 422 });
+    // Tahrirlash: nom o‘zgarsa sozlamalardagi nom ham yangilanadi; bloklash va blokdan chiqarish oldingi holatni tiklaydi.
+    const renamed = await request(`super/shops/${client._id}`, { token, method: 'PATCH', body: { name: 'Yangi nom do‘koni', phone: '+998 90 777 66 55' } });
+    assert.equal(renamed.name, 'Yangi nom do‘koni');
+    assert.equal((await mongoose.connection.collection('settings').findOne({ shop: client._id }))?.shopName ?? 'Yangi nom do‘koni', 'Yangi nom do‘koni');
+    await request(`super/shops/${client._id}`, { token, method: 'PATCH', body: { name: 'A' }, status: 422 });
+    await Shop.updateOne({ _id: client._id }, { status: 'trial', trialEndsAt: new Date(Date.now() + 5 * 86_400_000) });
+    const blocked = await request(`super/shops/${client._id}`, { token, method: 'PATCH', body: { status: 'blocked' } });
+    assert.equal(blocked.status, 'blocked');
+    const restored = await request(`super/shops/${client._id}`, { token, method: 'PATCH', body: { status: 'unblocked' } });
+    assert.equal(restored.status, 'trial');
+    await request(`super/shops/${client._id}`, { token, method: 'PATCH', body: { status: 'active' } });
+    await request(`super/shops/${client._id}`, { token, method: 'PATCH', body: { name: 'Mijoz do‘koni' } });
   });
 
   await t.test('asosiy do‘kon himoyalangan', async () => {

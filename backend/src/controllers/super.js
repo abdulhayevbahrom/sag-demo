@@ -20,7 +20,9 @@ const audience = 'sag-super';
 const day = 86_400_000;
 const credentials = z.object({ username: z.string().trim().toLowerCase().min(1).max(60), password: z.string().min(1).max(200) }).strict();
 const shopPatch = z.object({
-  status: z.enum(['active', 'blocked']).optional(),
+  name: z.string().trim().min(2, 'Do‘kon nomini kiriting.').max(80).optional(),
+  phone: z.string().trim().max(30).regex(/^[0-9+()\-\s]*$/, 'Telefon raqami noto‘g‘ri.').optional(),
+  status: z.enum(['active', 'blocked', 'unblocked']).optional(),
   extendDays: z.number().int().min(1).max(365).optional(),
   note: z.string().trim().max(500).optional(),
 }).strict();
@@ -90,20 +92,33 @@ export async function listShops(_req, res) {
 export async function updateShop(req, res) {
   const patch = shopPatch.parse(req.body);
   const shop = await findShop(req);
-  const before = { status: shop.status, trialEndsAt: shop.trialEndsAt, note: shop.note };
+  const before = { name: shop.name, phone: shop.phone, status: shop.status, trialEndsAt: shop.trialEndsAt, note: shop.note };
   if (patch.status === 'blocked' || patch.extendDays) guardPrimary(shop);
+  const renamed = patch.name !== undefined && patch.name !== shop.name;
+  if (patch.name !== undefined) shop.name = patch.name;
+  if (patch.phone !== undefined) shop.phone = patch.phone;
   if (patch.note !== undefined) shop.note = patch.note;
   if (patch.status === 'active') shop.status = 'active';
-  if (patch.status === 'blocked') shop.status = 'blocked';
+  if (patch.status === 'blocked' && shop.status !== 'blocked') {
+    shop.statusBeforeBlock = shop.status;
+    shop.status = 'blocked';
+  }
+  // Blokdan chiqarish: oldingi holatga (sinov yoki faol) qaytadi.
+  if (patch.status === 'unblocked' && shop.status === 'blocked') shop.status = shop.statusBeforeBlock ?? 'active';
   if (patch.extendDays) {
     const base = Math.max(Date.now(), shop.trialEndsAt?.getTime() ?? 0);
     shop.trialEndsAt = new Date(base + patch.extendDays * day);
     shop.status = 'trial';
   }
   await shop.save();
+  // Chek va hisobotlarda do‘kon nomi sozlamalardan olinadi: nom o‘zgarsa, sozlamalarda ham yangilanadi.
+  if (renamed || patch.phone !== undefined) {
+    await mongoose.connection.collection('settings').updateOne({ shop: shop._id },
+      { $set: { ...(renamed ? { shopName: shop.name } : {}), ...(patch.phone !== undefined ? { shopPhone: shop.phone } : {}) } });
+  }
   clearShopStatusCache(shop._id);
   if (shop.status === 'blocked') disconnectShop(req, shop);
-  await log(req, 'shop.update', shop, { before, after: { status: shop.status, trialEndsAt: shop.trialEndsAt, note: shop.note } });
+  await log(req, 'shop.update', shop, { before, after: { name: shop.name, phone: shop.phone, status: shop.status, trialEndsAt: shop.trialEndsAt, note: shop.note } });
   res.json(shop);
 }
 

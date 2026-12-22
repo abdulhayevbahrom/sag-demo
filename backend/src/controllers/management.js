@@ -177,7 +177,7 @@ export async function exportAuditLog(req, res) {
     { values: ['Vaqt', 'Xodim', 'Amal kodi', 'Qisqacha', 'Bog‘liq yozuv ID', 'To‘liq tafsilot'], style: 2 },
     ...rows.map(row => ({ values: [date(row.createdAt), row.actorName || 'Tizim', row.action, summary(row.detail), String(row.target ?? ''), JSON.stringify(row.detail ?? {})] })),
   ], [22, 25, 30, 38, 30, 90], 'Amallar tarixi');
-  res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').attachment('SAG-amallar-tarixi.xlsx').send(workbook);
+  res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').attachment('Gilam-amallar-tarixi.xlsx').send(workbook);
 }
 
 export async function auditLog(req, res) {
@@ -437,7 +437,7 @@ export async function exportReport(req, res) {
   const fields = ['salesCount', 'grossSales', 'returns', 'sales', 'received', 'refunded', 'collections', 'expenses', ...(admin ? ['cost', 'profit'] : [])];
   const rows = report.series.map(row => [row.date, ...fields.map(field => row[field] ?? 0)]);
   rows.push(['Jami', ...fields.map(field => report.series.reduce((sum, row) => sum + (row[field] || 0), 0))]);
-  res.type('text/csv').attachment(`SAG-${report.period.from}-${report.period.to}.csv`);
+  res.type('text/csv').attachment(`Gilam-${report.period.from}-${report.period.to}.csv`);
   const cell = value => `"${String(value).replaceAll('"', '""')}"`;
   res.send('\uFEFF' + [headers, ...rows].map(row => row.map(cell).join(',')).join('\r\n'));
 }

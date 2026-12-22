@@ -23,9 +23,9 @@ async function seed(session) {
   if (await Employee.exists({}).session(session) || await Product.exists({}).session(session)) {
     throw new Error('Demo faqat yangi, bo‘sh sag_demo bazasiga yoziladi.');
   }
-  const password = process.env.DEMO_PASSWORD || 'SAG-demo-2026!';
+  const password = process.env.DEMO_PASSWORD || 'Demo-2026!';
   const staff = [
-    ['SAG Admin', 'admin', 'admin', 0],
+    ['Admin', 'admin', 'admin', 0],
     ['Aziz Karimov', 'aziz', 'seller', 3_200_000],
     ['Madina Rahimova', 'madina', 'seller', 3_100_000],
     ['Jasur Ismoilov', 'jasur', 'warehouse', 2_800_000]
@@ -89,7 +89,7 @@ async function seed(session) {
         const costTotal = products[productIndex][7];
         const bonus = 0;
         const [sale] = await Sale.create([{
-          number: `SAG-${day.replaceAll('-', '')}-${String(++saleNumber).padStart(4, '0')}`,
+          number: `CHK-${day.replaceAll('-', '')}-${String(++saleNumber).padStart(4, '0')}`,
           seller: seller._id, sellerName: seller.name, shift: shift._id,
           customer: client?._id, customerName: client?.name, createdAt,
           lines: [{
@@ -152,7 +152,7 @@ try {
   }
   await mongoose.connection.transaction(seed);
   console.log('Demo yozuvlar yaratildi. Loginlar: admin, aziz, madina, jasur.');
-  console.log(process.env.DEMO_PASSWORD ? 'Parol: DEMO_PASSWORD qiymati.' : 'Standart demo paroli: SAG-demo-2026!');
+  console.log(process.env.DEMO_PASSWORD ? 'Parol: DEMO_PASSWORD qiymati.' : 'Standart demo paroli: Demo-2026!');
 } catch (error) {
   console.error(error.message.startsWith('Demo ') ? error.message : `Demo yaratilmadi: ${error.name} ${error.code ?? ''}`);
   process.exitCode = 1;
