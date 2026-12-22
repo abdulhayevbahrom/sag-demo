@@ -93,7 +93,7 @@ export function createApp() {
   });
   io.on('connection', socket => {
     const user = socket.data.user;
-    socket.join([user.role, `user:${user._id}`]);
+    socket.join([`${user.shop}:${user.role}`, `user:${user._id}`]);
     const timeout = setTimeout(() => socket.disconnect(true), Math.max(0, user.expiresAt - Date.now()));
     const accessCheck = user.role === 'admin' ? null : setInterval(() => {
       authenticate(socket.handshake.auth.token).catch(() => socket.disconnect(true));

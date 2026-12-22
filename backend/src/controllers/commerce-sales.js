@@ -392,7 +392,7 @@ export async function createSale(req, res) {
         if (!campaignByProduct.has(String(id))) campaignByProduct.set(String(id), campaign);
       }
     }
-    const bonusSettings = await Settings.findById('shop').session(session);
+    const bonusSettings = await Settings.findOne().session(session);
     const bonusRate = bonusSettings?.campaignBonusPerSquareMeter ?? 500;
     const { lines, movements } = await deductSaleStock(req, items, campaignByProduct, bonusRate, session, bonusSettings?.salePriceMode ?? 'manual');
     const subtotal = safeMoney(lines.reduce((sum, line) => sum + line.subtotal, 0));

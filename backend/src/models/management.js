@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import './tenant-plugin.js';
 
 const { Schema, model } = mongoose;
 const objectId = Schema.Types.ObjectId;
@@ -22,7 +23,7 @@ const employeeSchema = new Schema({
   },
   tokenVersion: { type: Number, default: 0, select: false }
 }, { timestamps: true, optimisticConcurrency: true });
-employeeSchema.index({ role: 1 }, { unique: true, partialFilterExpression: { role: 'admin' } });
+employeeSchema.index({ shop: 1, role: 1 }, { unique: true, partialFilterExpression: { role: 'admin' } });
 export const Employee = model('Employee', employeeSchema);
 
 const audit = new Schema({
@@ -64,8 +65,7 @@ attendance.index({ employee: 1, date: 1 }, { unique: true });
 attendance.index({ date: 1 });
 export const Attendance = model('Attendance', attendance);
 
-export const Settings = model('Settings', new Schema({
-  _id: { type: String, default: 'shop' },
+const settingsSchema = new Schema({
   shopName: { type: String, default: 'SAG Gilam' },
   shopPhone: { type: String, default: '' },
   shopAddress: { type: String, default: '' },
@@ -80,7 +80,9 @@ export const Settings = model('Settings', new Schema({
   telegramHour: { type: Number, default: 9 },
   telegramUpdateOffset: { type: Number, default: 0, select: false },
   attendanceSectionsMigrated: { type: Boolean, default: false, select: false }
-}, { timestamps: true }));
+}, { timestamps: true });
+settingsSchema.index({ shop: 1 }, { unique: true });
+export const Settings = model('Settings', settingsSchema);
 
 export const JobRun = model('JobRun', new Schema({
   _id: String,
@@ -88,4 +90,4 @@ export const JobRun = model('JobRun', new Schema({
   owner: String,
   completed: Boolean,
   expiresAt: { type: Date, expires: 0 }
-}));
+}, { tenant: false }));

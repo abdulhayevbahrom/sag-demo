@@ -1,4 +1,6 @@
 import test from 'node:test';
+import { createTestShop } from './helpers/shop.js';
+import { enterShop } from '../src/utils/tenant.js';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
@@ -152,6 +154,7 @@ test('Xarid, ishlab chiqarish, yetkazib beruvchi, avans va kassa: to‘liq API',
   const { issueToken } = await import('../src/middlewares/auth.js');
   try {
     await connectDatabase(isolatedUri);
+    enterShop((await createTestShop('Sinov', { primary: true }))._id);
   } catch (error) {
     await mongoose.disconnect();
     throw error;

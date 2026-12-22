@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { enterShop, findScriptShop } from './shop-context.js';
 import '../src/config.js';
 import { connectDatabase } from '../src/utils/database.js';
 import { Product } from '../src/models/commerce.js';
@@ -29,6 +30,7 @@ const catalog = [
 
 try {
   await connectDatabase();
+  enterShop((await findScriptShop())._id);
   const barcodes = catalog.map((item) => item.barcode);
   const existing = await Product.find({ $or: [{ barcode: { $in: barcodes } }, { name: { $in: catalog.map((item) => item.name) } }] }, { barcode: 1, name: 1 }).lean();
   const found = new Set(existing.map((item) => item.name));

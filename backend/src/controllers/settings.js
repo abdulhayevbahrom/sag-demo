@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
 import { Settings } from '../models/management.js';
+import { Shop } from '../models/shop.js';
+import { currentShop } from '../utils/tenant.js';
 import { telegramConfigured } from '../services/telegram.js';
 import { audit, auditDiff, changed, HttpError } from '../utils/http.js';
 import { settings as settingsSchema } from '../validations/management.js';
@@ -9,7 +11,10 @@ import { clearEmployeeAccessHoursCache } from '../middlewares/auth.js';
 export async function exchangeRate(_req, res) { res.json(await usdRate()); }
 
 export async function ensureSettings() {
-  return Settings.findOneAndUpdate({ _id: 'shop' }, { $setOnInsert: { _id: 'shop' } }, {
+  const existing = await Settings.findOne();
+  if (existing) return existing;
+  const shop = await Shop.findById(currentShop()).select('name phone').lean();
+  return Settings.findOneAndUpdate({}, { $setOnInsert: { shopName: shop?.name, shopPhone: shop?.phone ?? '' } }, {
     upsert: true, returnDocument: 'after', setDefaultsOnInsert: true
   });
 }
@@ -37,16 +42,16 @@ export async function updateSettings(req, res) {
     throw new HttpError(422, 'Serverda Telegram bot tokeni va chat identifikatorini belgilang.');
   }
   const row = await mongoose.connection.transaction(async session => {
-    const before = await Settings.findById('shop').session(session).lean();
+    const before = await Settings.findOne().session(session).lean();
     if ((values.employeeAccessStart || values.employeeAccessEnd)
       && (values.employeeAccessStart ?? before?.employeeAccessStart ?? '07:00') === (values.employeeAccessEnd ?? before?.employeeAccessEnd ?? '17:00')) {
       throw new HttpError(422, 'Kirish boshlanishi va tugashi bir xil bo‘lmasin.');
     }
-    const saved = await Settings.findByIdAndUpdate('shop', { $set: values }, { session, returnDocument: 'after' });
+    const saved = await Settings.findOneAndUpdate({}, { $set: values }, { session, returnDocument: 'after' });
     await audit(req, 'settings.update', 'shop', auditDiff(before, saved.toObject(), Object.keys(values)), session);
     return saved;
   });
   changed(req, ['Settings', 'Audit']);
-  if (values.employeeAccessStart || values.employeeAccessEnd) clearEmployeeAccessHoursCache();
+  if (values.employeeAccessStart || values.employeeAccessEnd) clearEmployeeAccessHoursCache(req.user.shop);
   res.json(publicSettings(row));
 }

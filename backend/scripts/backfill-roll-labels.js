@@ -1,4 +1,5 @@
 // Eski harakat, sotuv, bron va sanoq yozuvlariga rulon nomini (rollLabel) yozadi.
+import { enterShop, findScriptShop } from './shop-context.js';
 // Avval ko‘rish rejimi: node scripts/backfill-roll-labels.js ; yozish uchun --apply qo‘shing.
 // Ishga tushirishdan oldin MongoDB zaxira nusxasini oling.
 import mongoose from 'mongoose';
@@ -8,6 +9,7 @@ import { Product, Reservation, Sale, StockCount, StockMovement } from '../src/mo
 if (!config.mongoUri) throw new Error('MONGODB_URI topilmadi.');
 const apply = process.argv.includes('--apply');
 await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 10_000 });
+enterShop((await findScriptShop())._id);
 try {
   const products = await Product.find({ 'rolls.0': { $exists: true } }).select('name rolls').lean();
   const rolls = products.flatMap((product) => product.rolls.map((roll) => ({ id: roll._id, label: roll.label })));

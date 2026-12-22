@@ -1,4 +1,6 @@
 import test from 'node:test';
+import { createTestShop } from './helpers/shop.js';
+import { enterShop } from '../src/utils/tenant.js';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
@@ -16,7 +18,7 @@ test('rasmli gilam kirimi rasmni saqlaydi va test ma’lumotlari tozalanadi', { 
   const { PriceCatalogItem } = await import('../src/models/price-catalog.js');
   const { ReceiptDocument } = await import('../src/models/procurement.js');
   const { issueToken } = await import('../src/middlewares/auth.js');
-  try { await connectDatabase(uri); }
+  try { await connectDatabase(uri); enterShop((await createTestShop('Sinov', { primary: true }))._id); }
   catch (error) { await mongoose.disconnect(); throw error; }
   assert.equal(mongoose.connection.name, dbName);
   t.after(async () => { try { await mongoose.connection.dropDatabase(); } finally { await mongoose.disconnect(); } });

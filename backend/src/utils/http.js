@@ -35,13 +35,13 @@ export function auditDiff(before, after, keys) {
 const warehouseTags = new Set(['Products', 'Stock', 'Campaigns', 'Dashboard', 'Reservations', 'Catalog']);
 const sellerTags = new Set([...warehouseTags, 'Customers', 'Organizations', 'Sales', 'Debts', 'Cash', 'Reports', 'Expenses', 'Prices']);
 
-export function changed(req, tags) {
+export function changed(req, tags, shop = req.user?.shop) {
   const io = req.app.get('io');
-  if (!io) return;
+  if (!io || !shop) return;
 
   for (const [role, allowed] of [['admin', null], ['seller', sellerTags], ['warehouse', warehouseTags]]) {
     const visible = allowed ? tags.filter(tag => allowed.has(tag)) : tags;
-    if (visible.length) io.to(role).emit('data:changed', [...new Set(visible)]);
+    if (visible.length) io.to(`${shop}:${role}`).emit('data:changed', [...new Set(visible)]);
   }
 }
 

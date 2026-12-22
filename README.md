@@ -50,6 +50,18 @@ Migratsiya avval rasmlarni server papkasiga ko‘chiradi, so‘ng MongoDB’dagi
 
 `.github/workflows/deploy.yml` `main`ga backend yoki package fayllari yuborilganda kodni VPSdagi loyiha papkasiga uzatadi, backend paketlarini o‘rnatadi, faqat `sag-backend` PM2 jarayonini yangilaydi va `/api/health`ni tekshiradi. Workflow uchun repository secretlari `VPS_DEPLOY_KEY` (VPSdagi faqat SAG deploy skriptini bajarishga cheklangan SSH kalit) va `VPS_KNOWN_HOSTS` (VPSning tekshirilgan SSH host kaliti) kerak. Mavjud `pm2-root` systemd xizmati VPS qayta yoqilganda root PM2 jarayonlarini tiklaydi.
 
+## Ko‘p do‘konli tuzilma (shopId)
+
+Bitta nusxada bir nechta do‘kon ishlaydi. Har bir hujjatda `shop` maydoni bor va ma’lumotlar do‘konlar o‘rtasida aralashmaydi:
+
+- So‘rov `auth` middleware'dan o‘tganda xodimning do‘koni `AsyncLocalStorage` kontekstiga yoziladi (`backend/src/utils/tenant.js`).
+- Global Mongoose plagini (`backend/src/models/tenant-plugin.js`) barcha `find/update/delete/count/aggregate/bulkWrite` so‘rovlariga `shop` filtrini qo‘shadi va yangi hujjatga `shop` qo‘yadi. Kontekst bo‘lmasa so‘rov xato bilan to‘xtaydi (boshqa do‘kon ma’lumotini ko‘rsatib yubormaslik uchun). Ataylab barcha do‘konlar bo‘yicha ishlash kerak bo‘lsa, `.setOptions({ allShops: true })` beriladi.
+- Unikal qoidalar (shtrix-kod, telefon, administrator, nom) do‘kon ichida tekshiriladi. Login (`username`) butun tizimda yagona, shuning uchun kirish sahifasida do‘kon kodi so‘ralmaydi.
+- Socket.IO xonalari `<shopId>:<rol>` ko‘rinishida, Telegram bot va hisobotlar asosiy (`primary`) do‘kon uchun.
+- `npm test` ichidagi `shop-isolation.test.js` ikki do‘kon o‘rtasidagi izolyatsiyani tekshiradi.
+
+Eski (do‘konsiz) bazani ko‘chirish: avval zaxira nusxa oling, so‘ng `npm run migrate:shops` (faqat ko‘rsatadi) va `npm run migrate:shops:apply` (asosiy do‘kon yaratadi, barcha hujjatlarni unga biriktiradi, indekslarni yangilaydi). Bajarilmaguncha server ishga tushmaydi.
+
 ## Hisoblash qoidalari
 
 Admin **Mahsulotlar → Tahrirlash → Mahsulot rasmi** orqali JPG, PNG yoki WebP rasm yuklaydi, almashtiradi yoki olib tashlaydi. 3 MB gacha fayl asl format va sifatida server papkasiga saqlanadi; tahrirda eski fayl o‘chiriladi. Katalog rasmlarini ham tahrirlash va olib tashlash mumkin.

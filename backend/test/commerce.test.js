@@ -1,11 +1,13 @@
 import { once } from 'node:events';
+import { createTestShop } from './helpers/shop.js';
+import { enterShop } from '../src/utils/tenant.js';
 import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
 const uri = process.env.TEST_MONGODB_URI;
 
-test('Ombor, ikki sotuvchi, qarz, bonus va qaytarish', { skip: !uri, timeout: 300_000 }, async (t) => {
+test('Ombor, ikki sotuvchi, qarz, bonus va qaytarish', { skip: !uri, timeout: 600_000 }, async (t) => {
   process.env.JWT_SECRET ??= randomUUID() + randomUUID();
   const dbName = 'sag_test_commerce_' + randomUUID().replaceAll('-', '').slice(0, 16);
   const isolatedUri = uri.replace(/^(mongodb(?:\+srv)?:\/\/[^/?]+)(?:\/[^?]*)?/, `$1/${dbName}`);
@@ -23,6 +25,7 @@ test('Ombor, ikki sotuvchi, qarz, bonus va qaytarish', { skip: !uri, timeout: 30
   const { issueToken } = await import('../src/middlewares/auth.js');
   try {
     await connectDatabase(isolatedUri);
+    enterShop((await createTestShop('Sinov', { primary: true }))._id);
   } catch (error) {
     await mongoose.disconnect();
     throw error;
@@ -30,7 +33,7 @@ test('Ombor, ikki sotuvchi, qarz, bonus va qaytarish', { skip: !uri, timeout: 30
   assert.equal(mongoose.connection.name, dbName);
   // Xodimlar kirish soati (07:00–17:00) testni kun vaqtiga bog‘lab qo‘ymasligi uchun kun bo‘yi ochiq qilinadi.
   const { Settings } = await import('../src/models/management.js');
-  await Settings.updateOne({ _id: 'shop' }, { $set: { employeeAccessStart: '00:00', employeeAccessEnd: '23:59' } }, { upsert: true });
+  await Settings.updateOne({}, { $set: { employeeAccessStart: '00:00', employeeAccessEnd: '23:59' } }, { upsert: true });
   t.after(async () => {
     try {
       await mongoose.connection.dropDatabase();

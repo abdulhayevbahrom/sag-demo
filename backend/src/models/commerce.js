@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import './tenant-plugin.js';
 
 const { Schema } = mongoose;
 const id = (ref, options = {}) => ({ type: Schema.Types.ObjectId, ...(ref ? { ref } : {}), ...options });
@@ -7,7 +8,7 @@ const number = (options = {}) => ({ type: Number, default: 0, ...options });
 const time = (options = {}) => ({ type: Date, ...options });
 const model = (name, fields, indices = []) => {
   const schema = new Schema(fields, { timestamps: true, versionKey: false, suppressReservedKeysWarning: true });
-  for (const [keys, options] of indices) schema.index(keys, options);
+  for (const [keys, options] of indices) schema.index({ shop: 1, ...keys }, options);
   return mongoose.model(name, schema);
 };
 
@@ -52,7 +53,7 @@ export const Product = model('Product', {
   sourceProduct: id('Product'),
   promotionPiece: { type: Boolean, default: false },
 }, [
-  [{ barcode: 1 }, { unique: true, sparse: true }],
+  [{ barcode: 1 }, { unique: true, partialFilterExpression: { barcode: { $type: 'string' } } }],
   [{ name: 1, _id: 1 }],
   [{ name: 1, _id: 1 }, { name: 'product_page_name', collation: { locale: 'en', strength: 2, numericOrdering: true } }],
 ]);
@@ -161,7 +162,7 @@ export const Customer = model('Customer', {
   phone: text(),
   note: text(),
   bonusBalance: number(),
-}, [[{ phone: 1 }, { unique: true, sparse: true }]]);
+}, [[{ phone: 1 }, { unique: true, partialFilterExpression: { phone: { $type: 'string' } } }]]);
 
 export const Organization = model('Organization', {
   name: text({ required: true }),
@@ -255,7 +256,7 @@ export const Sale = model('Sale', {
   status: text({ enum: ['completed', 'returned'], default: 'completed' }),
 }, [
   [{ number: 1 }, { unique: true }],
-  [{ exchangeFor: 1 }, { unique: true, sparse: true }],
+  [{ exchangeFor: 1 }, { unique: true, partialFilterExpression: { exchangeFor: { $type: 'objectId' } } }],
   [{ seller: 1, requestId: 1 }, { unique: true, partialFilterExpression: { requestId: { $type: 'string' } } }],
   [{ seller: 1, createdAt: -1 }],
   [{ debt: 1, dueDate: 1 }],

@@ -6,6 +6,10 @@ import { procurementSchemas } from '../src/validations/procurement.js';
 import { Supplier, SupplierPayment, ReceiptDocument, MoneyAccount, MoneyEntry, ProcurementAction } from '../src/models/procurement.js';
 import { Audit } from '../src/models/management.js';
 import { CashEntry } from '../src/models/commerce.js';
+import { enterShop } from '../src/utils/tenant.js';
+
+// Modellar so‘rovlari do‘kon kontekstini talab qiladi; bu sinov bazasiz ishlaydi, shuning uchun soxta do‘kon beriladi.
+enterShop(new mongoose.Types.ObjectId());
 
 const supplierId = 'a'.repeat(24);
 const actorId = 'b'.repeat(24);

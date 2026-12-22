@@ -54,7 +54,7 @@ export async function productRolls(req, res) {
   const product = await Product.findById(req.params.id).select(admin ? productCosts : '').lean();
   if (!product) fail(404, 'Mahsulot topilmadi.');
   const [settings, rows] = await Promise.all([
-    Settings.findById('shop').select('rollRemnantMeters').lean(),
+    Settings.findOne().select('rollRemnantMeters').lean(),
     rollUnits.includes(product.unit) ? StockMovement.aggregate([
       { $match: { product: product._id, roll: { $exists: true, $ne: null } } },
       { $group: { _id: { roll: '$roll', type: '$type' }, quantity: { $sum: '$quantity' }, first: { $min: '$createdAt' }, last: { $max: '$createdAt' } } },

@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import './tenant-plugin.js';
 
 const { Schema } = mongoose;
 const id = (ref, required = false) => ({ type: Schema.Types.ObjectId, ...(ref ? { ref } : {}), required });
@@ -8,7 +9,7 @@ const actor = { actor: id('Employee', true), actorName: text };
 const token = { requestId: { ...text, select: false }, requestFingerprint: { ...text, select: false } };
 function model(name, fields, indices = []) {
   const schema = new Schema(fields, { timestamps: true, versionKey: false });
-  for (const [keys, options] of indices) schema.index(keys, options);
+  for (const [keys, options] of indices) schema.index({ shop: 1, ...keys }, options);
   return mongoose.model(name, schema);
 }
 const uniqueCommand = [{ actor: 1, requestId: 1 }, { unique: true, partialFilterExpression: { requestId: { $type: 'string' } } }];

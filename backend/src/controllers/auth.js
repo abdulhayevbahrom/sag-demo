@@ -1,14 +1,15 @@
 import { Employee } from '../models/management.js';
-import { checkEmployeeAccess, issueToken, publicUser } from '../middlewares/auth.js';
+import { assertShopActive, checkEmployeeAccess, issueToken, publicUser } from '../middlewares/auth.js';
 import { login as loginSchema } from '../validations/management.js';
 import { HttpError } from '../utils/http.js';
 import { checkPassword } from '../utils/password.js';
 
 export async function login(req, res) {
   const { username, password } = loginSchema.parse(req.body);
-  const employee = await Employee.findOne({ username }).select('+passwordHash +tokenVersion');
+  const employee = await Employee.findOne({ username }).setOptions({ allShops: true }).select('+passwordHash +tokenVersion');
   const valid = await checkPassword(password, employee?.passwordHash);
   if (!valid || !employee?.active) throw new HttpError(401, 'Login yoki parol noto‘g‘ri.');
+  await assertShopActive(employee.shop);
   await checkEmployeeAccess(employee);
   res.json({ user: publicUser(employee), token: issueToken(employee) });
 }

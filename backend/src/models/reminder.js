@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import './tenant-plugin.js';
 
 const schema = new mongoose.Schema({
   owner: { type: mongoose.Schema.Types.ObjectId, ref: 'Employee', required: true },

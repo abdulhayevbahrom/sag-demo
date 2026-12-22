@@ -95,7 +95,7 @@ export async function updateEmployee(req, res) {
   const { password, ...values } = fields.partial().parse(req.body);
   const passwordHash = password ? await hashPassword(password) : undefined;
   const { employee, revoked } = await mongoose.connection.transaction(async session => {
-    await Settings.updateOne({ _id: 'shop' }, { $currentDate: { updatedAt: true } }, { session });
+    await Settings.updateOne({}, { $currentDate: { updatedAt: true } }, { session });
     const actor = await Employee.findById(req.user._id).session(session);
     if (!actor?.active || !effectiveSections(actor).includes('/xodimlar')) throw new HttpError(403, 'Bu amal uchun ruxsat yo‘q.');
     const row = await Employee.findById(id).select('+tokenVersion +salaryHistory').session(session);

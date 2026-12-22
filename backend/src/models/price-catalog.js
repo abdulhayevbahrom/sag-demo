@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import './tenant-plugin.js';
 
 const { Schema, model } = mongoose;
 export const PriceCatalogItem = model('PriceCatalogItem', new Schema({
@@ -14,4 +15,4 @@ export const PriceCatalogItem = model('PriceCatalogItem', new Schema({
 export const PriceCatalogMigration = model('PriceCatalogMigration', new Schema({
   _id: String,
   completedAt: Date,
-}));
+}, { tenant: false }));

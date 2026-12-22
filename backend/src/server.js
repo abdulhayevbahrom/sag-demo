@@ -1,18 +1,16 @@
 import mongoose from 'mongoose';
 import { createApp } from './app.js';
 import { assertConfig, config } from './config.js';
-import { ensureSettings } from './controllers/settings.js';
 import { startJobs } from './services/jobs.js';
 import { startTelegramBot } from './services/telegram.js';
-import { migratePriceCatalog } from './services/price-catalog-migration.js';
-import { migrateAttendanceSection } from './services/attendance-migration.js';
+import { assertShopsMigrated } from './services/shop-migration.js';
 import { connectDatabase } from './utils/database.js';
 import { logger } from './utils/logger.js';
 
 try {
   assertConfig();
   await connectDatabase();
-  await Promise.all([ensureSettings().then(migrateAttendanceSection), migratePriceCatalog()]);
+  await assertShopsMigrated();
   const { app, server, io } = createApp();
   await new Promise((resolve, reject) => {
     server.once('error', reject);
@@ -41,7 +39,7 @@ try {
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
 } catch (error) {
-  const known = /^(?:backend\/\.env|JWT_SECRET|MongoDB replica set)/.test(error.message);
+  const known = /^(?:backend\/\.env|JWT_SECRET|MongoDB replica set|Do‘konlarga)/.test(error.message);
   logger.error(known ? error.message : 'SAG server ishga tushmadi', known ? {} : { error });
   await mongoose.disconnect();
   process.exitCode = 1;

@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { enterShop, findScriptShop } from './shop-context.js';
 import { Employee } from '../src/models/management.js';
 import { BonusEntry, Campaign, CashEntry, Customer, Expense, Product, Sale, Shift, StockMovement, StockPayment } from '../src/models/commerce.js';
 import { hashPassword } from '../src/utils/password.js';
@@ -145,6 +146,7 @@ async function seed(session) {
 
 try {
   await connectDatabase();
+  enterShop((await findScriptShop())._id);
   if (!/^sag_demo(?:_[a-z0-9]+)?$/.test(mongoose.connection.name)) {
     throw new Error('Demo uchun sag_demo nomli alohida bazadan foydalaning.');
   }

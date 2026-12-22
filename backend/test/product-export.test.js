@@ -3,7 +3,12 @@ import test from 'node:test';
 import { inflateRawSync } from 'node:zlib';
 import { exportProducts, productPage } from '../src/controllers/commerce-stock.js';
 import { Product, Reservation } from '../src/models/commerce.js';
+import mongoose from 'mongoose';
 import { Settings } from '../src/models/management.js';
+import { enterShop } from '../src/utils/tenant.js';
+
+// Modellar so‘rovlari do‘kon kontekstini talab qiladi; bu sinov bazasiz ishlaydi, shuning uchun soxta do‘kon beriladi.
+enterShop(new mongoose.Types.ObjectId());
 
 function fileContent(workbook, target) {
   let offset = 0;
@@ -21,7 +26,7 @@ function fileContent(workbook, target) {
 
 test('mahsulot eksporti barcha filtrlangan qatorlarni oladi va tannarxni faqat adminga ko‘rsatadi', async t => {
   t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify([{ Rate: '12000', Date: '13.12.2026' }]), { status: 200 }));
-  t.mock.method(Settings, 'findById', () => ({ select: () => ({ lean: async () => null }) }));
+  t.mock.method(Settings, 'findOne', () => ({ select: () => ({ lean: async () => null }) }));
   t.mock.method(Reservation, 'find', () => ({ sort() { return this; }, limit() { return this; }, select() { return this; }, async lean() { return []; } }));
   let pipeline;
   t.mock.method(Product, 'aggregate', value => {
@@ -56,7 +61,7 @@ test('mahsulot eksporti barcha filtrlangan qatorlarni oladi va tannarxni faqat a
 
 test('rulon eksportida uzunlik, rulon soni, o‘lcham belgisi va ustun kengliklari to‘g‘ri', async t => {
   t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify([{ Rate: '12000', Date: '13.12.2026' }]), { status: 200 }));
-  t.mock.method(Settings, 'findById', () => ({ select: () => ({ lean: async () => null }) }));
+  t.mock.method(Settings, 'findOne', () => ({ select: () => ({ lean: async () => null }) }));
   t.mock.method(Reservation, 'find', () => ({ sort() { return this; }, limit() { return this; }, select() { return this; }, async lean() { return []; } }));
   t.mock.method(Product, 'aggregate', () => ({ async collation() { return [{ name: 'Atlas', barcode: '1234', width: 3, unit: 'metr', stock: 13, reserved: 2,
     rolls: [{ stock: 7 }, { stock: 6 }, { stock: 0 }], price: 200, active: true, categoryItem: [{ name: 'Uzun nomli kategoriya', meterPrice: 50 }] }]; } }));
@@ -73,7 +78,7 @@ test('rulon eksportida uzunlik, rulon soni, o‘lcham belgisi va ustun kenglikla
 
 test('kategoriyalar orasida bo‘sh qator, har birida m² va USD jami, oxirida umumiy USD jami bor', async t => {
   t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify([{ Rate: '12000', Date: '13.12.2026' }]), { status: 200 }));
-  t.mock.method(Settings, 'findById', () => ({ select: () => ({ lean: async () => null }) }));
+  t.mock.method(Settings, 'findOne', () => ({ select: () => ({ lean: async () => null }) }));
   t.mock.method(Reservation, 'find', () => ({ sort() { return this; }, limit() { return this; }, select() { return this; }, async lean() { return []; } }));
   t.mock.method(Product, 'aggregate', () => ({ async collation() { return [
     { category: 'a', categoryItem: [{ name: 'A' }], name: 'Atlas', width: 2, length: 3, unit: 'dona', stock: 2, reserved: 0, cost: 12100, price: 0 },

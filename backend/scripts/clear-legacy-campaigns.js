@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { enterShop, findScriptShop } from './shop-context.js';
 import { config } from '../src/config.js';
 import { Campaign, Product } from '../src/models/commerce.js';
 import { Audit } from '../src/models/management.js';
@@ -6,6 +7,7 @@ import { Audit } from '../src/models/management.js';
 if (!config.mongoUri) throw new Error('MONGODB_URI topilmadi.');
 const apply = process.argv.includes('--apply');
 await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 10_000 });
+enterShop((await findScriptShop())._id);
 try {
   const pieces = await Product.distinct('_id', { promotionPiece: true });
   const legacy = await Campaign.find({ products: { $nin: pieces } }).select('_id name products').lean();

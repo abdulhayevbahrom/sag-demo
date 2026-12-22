@@ -1,5 +1,7 @@
 import { config } from '../config.js';
 import { Settings } from '../models/management.js';
+import { Shop } from '../models/shop.js';
+import { runInShop } from '../utils/tenant.js';
 import { localDate, validDay } from '../utils/dates.js';
 import { HttpError } from '../utils/http.js';
 import { logger } from '../utils/logger.js';
@@ -91,7 +93,7 @@ async function handleUpdate(update) {
     await telegram('answerCallbackQuery', { callback_query_id: callback.id });
     const period = callback.data?.startsWith('month:') && monthPeriod(callback.data.slice(6));
     if (!period) return;
-    const settings = await Settings.findById('shop').lean();
+    const settings = await Settings.findOne().lean();
     await sendTelegramReport(settings, period, 'Oylik hisobot', chatId);
     return;
   }
@@ -101,13 +103,13 @@ async function handleUpdate(update) {
     await telegram('sendMessage', { chat_id: chatId, text: 'Oyni tanlang yoki YYYY-MM shaklida kiriting:', reply_markup: monthKeyboard() });
   } else if (text === 'Kunlik') {
     const today = localDate();
-    const settings = await Settings.findById('shop').lean();
+    const settings = await Settings.findOne().lean();
     await sendTelegramReport(settings, { from: today, to: today }, 'Kunlik hisobot', chatId);
   } else if (text && monthPeriod(text)) {
-    const settings = await Settings.findById('shop').lean();
+    const settings = await Settings.findOne().lean();
     await sendTelegramReport(settings, monthPeriod(text), 'Oylik hisobot', chatId);
   } else if (text && validDay(text)) {
-    const settings = await Settings.findById('shop').lean();
+    const settings = await Settings.findOne().lean();
     await sendTelegramReport(settings, { from: text, to: text }, 'Kunlik hisobot', chatId);
   } else if (text) {
     await telegram('sendMessage', { chat_id: chatId, text: 'Kunlik hisobot uchun sanani YYYY-MM-DD shaklida kiriting yoki tugmalardan birini tanlang.', reply_markup: menu });
@@ -121,7 +123,10 @@ export function startTelegramBot() {
   const loop = async () => {
     while (!stopped) {
       try {
-        const settings = await Settings.findById('shop').select('+telegramUpdateOffset').lean();
+        // Bot bitta token bilan ishlaydi va asosiy do‘konga bog‘langan.
+        const primary = await Shop.findOne({ primary: true }).select('_id').lean();
+        if (!primary) { await new Promise(resolve => setTimeout(resolve, 30_000)); continue; }
+        const settings = await runInShop(primary._id, () => Settings.findOne().select('+telegramUpdateOffset').lean());
         controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 30_000).unref();
         let updates;
@@ -134,11 +139,11 @@ export function startTelegramBot() {
         } finally { clearTimeout(timeout); }
         for (const update of updates) {
           try {
-            await handleUpdate(update);
+            await runInShop(primary._id, () => handleUpdate(update));
           } catch (error) {
             logger.error('Telegram xabarini qayta ishlash xatosi', { error });
           }
-          await Settings.updateOne({ _id: 'shop' }, { $max: { telegramUpdateOffset: update.update_id + 1 } });
+          await runInShop(primary._id, () => Settings.updateOne({}, { $max: { telegramUpdateOffset: update.update_id + 1 } }));
         }
       } catch (error) {
         if (!stopped) {

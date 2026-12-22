@@ -8,6 +8,10 @@ import { Audit } from '../src/models/management.js';
 import { schemas } from '../src/validations/commerce.js';
 import { decodeProductImage, maxImageBytes } from '../src/utils/product-image.js';
 import { serialize } from '../src/utils/commerce.js';
+import { enterShop } from '../src/utils/tenant.js';
+
+// Modellar so‘rovlari do‘kon kontekstini talab qiladi; bu sinov bazasiz ishlaydi, shuning uchun soxta do‘kon beriladi.
+enterShop(new mongoose.Types.ObjectId());
 
 const id = 'a'.repeat(24);
 const oldImageId = 'b'.repeat(24);

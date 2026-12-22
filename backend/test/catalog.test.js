@@ -1,4 +1,6 @@
 import test from 'node:test';
+import { createTestShop } from './helpers/shop.js';
+import { enterShop } from '../src/utils/tenant.js';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
@@ -27,6 +29,7 @@ test('mustaqil katalog yozuvi rasm bilan yaratiladi, tahrirlanadi va o‘chirila
   const { Product, ProductImage } = await import('../src/models/commerce.js');
   const { issueToken } = await import('../src/middlewares/auth.js');
   try { await connectDatabase(uri); } catch (error) { await mongoose.disconnect(); throw error; }
+  enterShop((await createTestShop('Sinov', { primary: true }))._id);
   assert.equal(mongoose.connection.name, dbName);
   t.after(async () => { try { await mongoose.connection.dropDatabase(); } finally { await mongoose.disconnect(); } });
   const { server, io } = createApp();

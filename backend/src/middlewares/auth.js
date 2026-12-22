@@ -2,15 +2,31 @@ import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import { config } from '../config.js';
 import { Employee, Settings } from '../models/management.js';
+import { Shop } from '../models/shop.js';
+import { runInShop } from '../utils/tenant.js';
 import { HttpError } from '../utils/http.js';
 import { effectiveSections, sectionsByRole } from '../sections.js';
 
 const audience = 'sag-store';
 export const tokenLifetimeSeconds = 12 * 60 * 60;
 const tashkentClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tashkent', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-let accessHoursCache;
+const accessHoursCache = new Map();
+const shopStatusCache = new Map();
 
-export function clearEmployeeAccessHoursCache() { accessHoursCache = undefined; }
+export function clearEmployeeAccessHoursCache(shop) { if (shop) accessHoursCache.delete(String(shop)); else accessHoursCache.clear(); }
+
+// Bloklangan do‘kon xodimlari tizimga kira olmaydi (status tezkor keshlanadi).
+export async function assertShopActive(shopId) {
+  const key = String(shopId);
+  let entry = shopStatusCache.get(key);
+  if (!entry || entry.expiresAt <= Date.now()) {
+    const shop = await Shop.findById(shopId).select('status').lean();
+    entry = { status: shop?.status, expiresAt: Date.now() + 5000 };
+    shopStatusCache.set(key, entry);
+  }
+  if (!entry.status) throw new HttpError(401, 'Tizimga qayta kiring.');
+  if (entry.status === 'blocked') throw new HttpError(403, 'Do‘kon hisobi bloklangan. Administrator bilan bog‘laning.');
+}
 
 export function withinEmployeeAccessWindow(now, start = '07:00', end = '17:00') {
   const time = tashkentClock.format(now);
@@ -19,12 +35,15 @@ export function withinEmployeeAccessWindow(now, start = '07:00', end = '17:00') 
 
 export async function checkEmployeeAccess(employee, now = new Date()) {
   if (employee.role === 'admin') return;
-  if (!accessHoursCache || accessHoursCache.expiresAt <= Date.now()) {
-    const settings = await Settings.findById('shop').select('employeeAccessStart employeeAccessEnd').lean();
-    accessHoursCache = { start: settings?.employeeAccessStart ?? '07:00', end: settings?.employeeAccessEnd ?? '17:00', expiresAt: Date.now() + 5000 };
+  const key = String(employee.shop);
+  let hours = accessHoursCache.get(key);
+  if (!hours || hours.expiresAt <= Date.now()) {
+    const settings = await runInShop(key, () => Settings.findOne().select('employeeAccessStart employeeAccessEnd').lean());
+    hours = { start: settings?.employeeAccessStart ?? '07:00', end: settings?.employeeAccessEnd ?? '17:00', expiresAt: Date.now() + 5000 };
+    accessHoursCache.set(key, hours);
   }
-  if (!withinEmployeeAccessWindow(now, accessHoursCache.start, accessHoursCache.end)) {
-    throw new HttpError(403, `Dasturga kirish vaqti ${accessHoursCache.start}–${accessHoursCache.end} (Toshkent vaqti).`);
+  if (!withinEmployeeAccessWindow(now, hours.start, hours.end)) {
+    throw new HttpError(403, `Dasturga kirish vaqti ${hours.start}–${hours.end} (Toshkent vaqti).`);
   }
 }
 
@@ -39,7 +58,7 @@ export function issueToken(employee) {
 
 export function publicUser(employee) {
   const { _id, name, username, role } = employee;
-  return { _id, name, username, role, sections: effectiveSections(employee) };
+  return { _id, shop: String(employee.shop), name, username, role, sections: effectiveSections(employee) };
 }
 
 export async function authenticate(token) {
@@ -51,10 +70,11 @@ export async function authenticate(token) {
     throw new HttpError(401, 'Tizimga qayta kiring.');
   }
 
-  const employee = await Employee.findById(claims.sub).select('+tokenVersion');
+  const employee = await Employee.findById(claims.sub).setOptions({ allShops: true }).select('+tokenVersion');
   if (!employee?.active || employee.tokenVersion !== claims.ver) {
     throw new HttpError(401, 'Tizimga qayta kiring.');
   }
+  await assertShopActive(employee.shop);
   await checkEmployeeAccess(employee);
   return { ...publicUser(employee), expiresAt: claims.exp * 1000 };
 }
@@ -62,7 +82,8 @@ export async function authenticate(token) {
 export async function auth(req, res, next) {
   const [, token] = /^Bearer (\S+)$/i.exec(req.get('authorization') || '') || [];
   req.user = await authenticate(token);
-  next();
+  // Shundan keyingi barcha so‘rovlar faqat shu do‘kon ma’lumotlari bilan ishlaydi.
+  runInShop(req.user.shop, () => next());
 }
 
 export function allow(...allowed) {

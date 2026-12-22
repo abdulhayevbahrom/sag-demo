@@ -26,7 +26,7 @@ async function officialRate() {
 }
 
 export async function usdRate() {
-  const [base, settings] = await Promise.all([officialRate(), Settings.findById('shop').select('usdMarkup').lean()]);
+  const [base, settings] = await Promise.all([officialRate(), Settings.findOne().select('usdMarkup').lean()]);
   const markup = settings?.usdMarkup ?? defaultUsdMarkup;
   return { official: base.official, markup, rate: sellingRate(base.official, markup), date: base.date, fetchedAt: base.fetchedAt,
     stale: Date.now() - base.fetchedAt >= 60 * 60 * 1000 };

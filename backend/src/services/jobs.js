@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { releaseExpiredReservations } from '../utils/commerce.js';
 import { changed } from '../utils/http.js';
 import { JobRun, Settings } from '../models/management.js';
+import { Shop } from '../models/shop.js';
+import { runInShop } from '../utils/tenant.js';
 import { localDate } from '../utils/dates.js';
 import { sendTelegramReport, telegramConfigured } from './telegram.js';
 import { logger } from '../utils/logger.js';
@@ -38,15 +40,25 @@ async function tick(app) {
   if (running) return;
   running = true;
   try {
-    if (await releaseExpiredReservations()) changed({ app }, ['Products', 'Stock', 'Reservations', 'Dashboard', 'Audit']);
+    const shops = await Shop.find({ status: { $ne: 'blocked' } }).select('primary').lean();
     const now = new Date();
     const today = localDate(now);
     const hour = (now.getUTCHours() + 5) % 24;
-    if (!telegramConfigured()) return;
-    const settings = await Settings.findById('shop').lean();
-    if (!settings?.telegramEnabled || hour < settings.telegramHour) return;
-    await once(`telegram:daily:${today}`, () =>
-      sendTelegramReport(settings, { from: today, to: today }, 'Kunlik hisobot'));
+    for (const shop of shops) {
+      try {
+        await runInShop(shop._id, async () => {
+          if (await releaseExpiredReservations()) changed({ app }, ['Products', 'Stock', 'Reservations', 'Dashboard', 'Audit'], String(shop._id));
+          // Telegram bot serverdagi bitta token bilan ishlaydi: faqat asosiy do‘kon uchun.
+          if (!shop.primary || !telegramConfigured()) return;
+          const settings = await Settings.findOne().lean();
+          if (!settings?.telegramEnabled || hour < settings.telegramHour) return;
+          await once(`telegram:daily:${shop._id}:${today}`, () =>
+            sendTelegramReport(settings, { from: today, to: today }, 'Kunlik hisobot'));
+        });
+      } catch (error) {
+        logger.error('Do‘kon rejalashtiruvchisi xatosi', { shop: String(shop._id), error });
+      }
+    }
   } catch (error) {
     logger.error('Rejalashtiruvchi xatosi', { error });
   } finally {

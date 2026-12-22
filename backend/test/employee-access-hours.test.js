@@ -27,9 +27,10 @@ test('settings require valid, distinct access times', () => {
 
 test('server rejects employees outside the configured window and exempts admin', async t => {
   clearEmployeeAccessHoursCache();
-  t.mock.method(Settings, 'findById', () => ({ select() { return this; }, async lean() { return { employeeAccessStart: '07:00', employeeAccessEnd: '17:00' }; } }));
-  await checkEmployeeAccess({ role: 'seller' }, atTashkent('12:00'));
-  await assert.rejects(checkEmployeeAccess({ role: 'warehouse' }, atTashkent('18:00')), { status: 403 });
-  await checkEmployeeAccess({ role: 'admin' }, atTashkent('18:00'));
+  t.mock.method(Settings, 'findOne', () => ({ select() { return this; }, async lean() { return { employeeAccessStart: '07:00', employeeAccessEnd: '17:00' }; } }));
+  const shop = 'a'.repeat(24);
+  await checkEmployeeAccess({ role: 'seller', shop }, atTashkent('12:00'));
+  await assert.rejects(checkEmployeeAccess({ role: 'warehouse', shop }, atTashkent('18:00')), { status: 403 });
+  await checkEmployeeAccess({ role: 'admin', shop }, atTashkent('18:00'));
   clearEmployeeAccessHoursCache();
 });

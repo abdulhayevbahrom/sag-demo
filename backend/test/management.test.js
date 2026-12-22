@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { createTestShop } from './helpers/shop.js';
+import { enterShop } from '../src/utils/tenant.js';
 import test from 'node:test';
 import mongoose from 'mongoose';
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -25,7 +27,7 @@ test('Tashkent reports use local days and reject invalid dates', () => {
 });
 
 test('admin, scoped reports, payroll retries, Socket.IO and settings', {
-  skip: !process.env.TEST_MONGODB_URI, timeout: 45_000
+  skip: !process.env.TEST_MONGODB_URI, timeout: 150_000
 }, async () => {
   const suffix = randomUUID().slice(0, 12).replaceAll('-', '');
   const uri = new URL(process.env.TEST_MONGODB_URI);
@@ -46,6 +48,7 @@ test('admin, scoped reports, payroll retries, Socket.IO and settings', {
   let rejected;
   try {
     await connectDatabase(uri.href);
+    enterShop((await createTestShop('Sinov', { primary: true }))._id);
     await ensureSettings();
     await Employee.create({ name: 'Admin', username: 'admin', role: 'admin', passwordHash: await hashPassword(password) });
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));

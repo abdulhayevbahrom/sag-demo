@@ -4,6 +4,7 @@ import { Employee, Payroll } from '../models/management.js';
 import { PriceCatalogItem } from '../models/price-catalog.js';
 import { dateRange, monthRange, shiftDay } from '../utils/dates.js';
 import { HttpError } from '../utils/http.js';
+import { currentShop } from '../utils/tenant.js';
 
 const zone = 'Asia/Tashkent';
 const dateKey = { $dateToString: { date: '$createdAt', format: '%Y-%m-%d', timezone: zone } };
@@ -132,7 +133,7 @@ function salesLedger(filter, admin, view) {
   ];
   return Sale.aggregate([
     { $match: filter }, { $project: projection(true) },
-    { $unionWith: { coll: Return.collection.name, pipeline: [{ $match: filter }, { $project: projection(false) }] } },
+    { $unionWith: { coll: Return.collection.name, pipeline: [{ $match: { ...filter, shop: new mongoose.Types.ObjectId(currentShop()) } }, { $project: projection(false) }] } },
     { $facet: facets }
   ]);
 }
