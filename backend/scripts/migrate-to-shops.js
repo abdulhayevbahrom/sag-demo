@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import '../src/config.js';
-import { connectDatabase } from '../src/utils/database.js';
+import { config } from '../src/config.js';
 import '../src/models/management.js';
 import '../src/models/commerce.js';
 import '../src/models/procurement.js';
@@ -14,7 +14,7 @@ import { legacyCollections } from '../src/services/shop-migration.js';
 // Avval zaxira nusxa oling. Standart rejim faqat nima o‘zgarishini ko‘rsatadi, `--apply` esa bajaradi.
 const apply = process.argv.includes('--apply');
 try {
-  await connectDatabase();
+  await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 10_000, autoIndex: false });
   const legacy = await legacyCollections();
   const rawSettings = await mongoose.connection.db.collection('settings').findOne({ _id: 'shop' });
   console.log(legacy.length ? 'Do‘konga biriktirilmagan ma’lumotlar:' : 'Biriktirilmagan ma’lumot yo‘q.');
@@ -38,7 +38,15 @@ try {
     // Narxlar katalogi boshlang‘ich ko‘chirilishi allaqachon bajarilgan.
     const migrations = mongoose.connection.db.collection('pricecatalogmigrations');
     await migrations.updateOne({ _id: 'initial-products' }, { $set: { done: true } });
-    // Eski global unikal indekslarni olib tashlab, do‘kon bo‘yicha yangilarini yaratadi.
+    // Eski global indekslarni (nomi bir xil, kaliti boshqa bo‘lganlarini ham) olib tashlab, do‘kon bo‘yicha yangilarini yaratadi.
+    for (const model of Object.values(mongoose.models)) {
+      if (model.schema.options.tenant === false) continue;
+      for (const index of await model.collection.indexes().catch(() => [])) {
+        if (index.name !== '_id_' && !('shop' in index.key) && !Object.keys(index.key).some(key => key.endsWith('.shop'))) {
+          await model.collection.dropIndex(index.name);
+        }
+      }
+    }
     for (const model of Object.values(mongoose.models)) {
       if (model.schema.options.tenant === false) continue;
       await model.syncIndexes();
