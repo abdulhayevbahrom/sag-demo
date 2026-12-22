@@ -1,9 +1,9 @@
 import mongoose from 'mongoose';
-import { EJSON } from 'bson';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { config } from '../src/config.js';
 
+const { EJSON } = mongoose.mongo.BSON;
 // Barcha kolleksiyalarni backups/<sana>/<kolleksiya>.json ga yozadi (migratsiyadan oldin zaxira).
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const dir = path.resolve(process.argv[2] || `backups/${stamp}`);

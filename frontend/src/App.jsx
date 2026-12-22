@@ -298,9 +298,14 @@ function AppShell() {
   </div>;
 }
 
+const SuperPanel = lazy(() => import('./pages/Super'));
+
 export default function App() {
   const { token, user } = useAuth();
   const [registering, setRegistering] = useState(false);
+  const { pathname } = useLocation();
+  // Platforma egasi paneli: havola yo‘q, faqat manzilni bilgan va super-login bilan kirgan ochadi.
+  if (pathname === '/tizim-egasi') return <Suspense fallback={null}><SuperPanel /></Suspense>;
   if (token && user) return <AppShell />;
   return registering ? <Register onLogin={() => setRegistering(false)} /> : <Login onRegister={() => setRegistering(true)} />;
 }

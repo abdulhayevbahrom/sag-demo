@@ -10,6 +10,7 @@ import { login, logout, me, register } from './controllers/auth.js';
 import { productImage } from './controllers/product-images.js';
 import { validateId } from './validations/commerce.js';
 import { auth, authenticate, loginLimit } from './middlewares/auth.js';
+import superRouter from './routers/super.js';
 import { sectionAccess } from './middlewares/sections.js';
 import { errors } from './middlewares/errors.js';
 import { requestContext } from './utils/logger.js';
@@ -66,6 +67,7 @@ export function createApp() {
   app.post('/api/auth/login', loginLimit(), login);
   // Spam do‘konlar yaratilmasligi uchun: bir IP'dan soatiga 5 ta.
   app.post('/api/auth/register', loginLimit({ perIp: 5, perAccount: 5, interval: 60 * 60 * 1000 }), register);
+  app.use('/api/super', superRouter);
   app.get('/api/product-images/:id', validateId, productImage);
   app.use('/api', auth);
   app.get('/api/auth/me', me);
