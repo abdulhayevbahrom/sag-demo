@@ -29,7 +29,7 @@ export const api = createApi({
   baseQuery: async (args, context, options) => {
     const token = context.getState().auth.token;
     const result = await rawQuery(args, context, options);
-    if ((result.error?.status === 401 || result.error?.status === 403 && String(result.error?.data?.message ?? '').startsWith('Dasturga kirish vaqti'))
+    if (result.error?.status === 401
       && token && context.getState().auth.token === token) {
       context.dispatch(clearSession());
       context.dispatch(api.util.resetApiState());

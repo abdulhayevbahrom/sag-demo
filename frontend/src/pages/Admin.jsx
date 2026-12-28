@@ -517,25 +517,6 @@ function ShopSettings({ data }) {
   </Panel>;
 }
 
-function EmployeeAccessSettings({ data }) {
-  const [save, result] = useSaveSettingsMutation();
-  function submit(event) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    save({ employeeAccessStart: form.get('employeeAccessStart'), employeeAccessEnd: form.get('employeeAccessEnd') });
-  }
-  return <Panel title="Xodimlar kirish vaqti" description="Sotuvchi va omborchi faqat belgilangan Toshkent vaqti oralig‘ida tizimdan foydalana oladi. Administratorga cheklov qo‘llanmaydi.">
-    <form className="stack" onSubmit={submit}>
-      <div className="form-grid shop-settings-form-grid">
-        <Field label="Boshlanish vaqti"><FormInput type="time" name="employeeAccessStart" defaultValue={data.employeeAccessStart ?? '07:00'} required /></Field>
-        <Field label="Tugash vaqti"><FormInput type="time" name="employeeAccessEnd" defaultValue={data.employeeAccessEnd ?? '17:00'} required /></Field>
-      </div>
-      <Feedback error={result.error} success={result.isSuccess ? 'Kirish vaqti saqlandi.' : null} />
-      <div><Button type="submit" disabled={result.isLoading}>{result.isLoading ? 'Saqlanmoqda…' : 'Saqlash'}</Button></div>
-    </form>
-  </Panel>;
-}
-
 function TelegramSettings({ data }) {
   const [save, result] = useSaveSettingsMutation();
   return <Panel title="Telegram ma’lumotlari" actions={<Switch
@@ -648,7 +629,6 @@ export function SettingsPage() {
     <Pending loading={settings.isLoading} error={settings.error} retry={settings.refetch}>
       {data && <div className="settings-grid">
         <ShopSettings data={data} />
-        <EmployeeAccessSettings data={data} />
         <UsdRateSettings data={data} />
         <SalePriceSettings data={data} />
         <RollSettings data={data} />

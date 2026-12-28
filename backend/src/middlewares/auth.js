@@ -9,11 +9,7 @@ import { effectiveSections, sectionsByRole } from '../sections.js';
 
 const audience = 'sag-store';
 export const tokenLifetimeSeconds = 12 * 60 * 60;
-const tashkentClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tashkent', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const accessHoursCache = new Map();
 const shopStatusCache = new Map();
-
-export function clearEmployeeAccessHoursCache(shop) { if (shop) accessHoursCache.delete(String(shop)); else accessHoursCache.clear(); }
 
 // Bloklangan do‘kon xodimlari tizimga kira olmaydi (status tezkor keshlanadi).
 export async function assertShopActive(shopId) {
@@ -46,25 +42,6 @@ export async function touchShop(shopId) {
 
 export function clearShopStatusCache(shop) { if (shop) shopStatusCache.delete(String(shop)); else shopStatusCache.clear(); }
 
-export function withinEmployeeAccessWindow(now, start = '07:00', end = '17:00') {
-  const time = tashkentClock.format(now);
-  return start < end ? time >= start && time < end : time >= start || time < end;
-}
-
-export async function checkEmployeeAccess(employee, now = new Date()) {
-  if (employee.role === 'admin') return;
-  const key = String(employee.shop);
-  let hours = accessHoursCache.get(key);
-  if (!hours || hours.expiresAt <= Date.now()) {
-    const settings = await runInShop(key, () => Settings.findOne().select('employeeAccessStart employeeAccessEnd').lean());
-    hours = { start: settings?.employeeAccessStart ?? '07:00', end: settings?.employeeAccessEnd ?? '17:00', expiresAt: Date.now() + 5000 };
-    accessHoursCache.set(key, hours);
-  }
-  if (!withinEmployeeAccessWindow(now, hours.start, hours.end)) {
-    throw new HttpError(403, `Dasturga kirish vaqti ${hours.start}–${hours.end} (Toshkent vaqti).`);
-  }
-}
-
 export function issueToken(employee) {
   return jwt.sign({ ver: employee.tokenVersion }, config.jwtSecret, {
     subject: String(employee._id),
@@ -93,7 +70,6 @@ export async function authenticate(token) {
     throw new HttpError(401, 'Tizimga qayta kiring.');
   }
   const trial = await assertShopActive(employee.shop);
-  await checkEmployeeAccess(employee);
   return { ...publicUser(employee, trial), expiresAt: claims.exp * 1000 };
 }
 

@@ -31,9 +31,6 @@ test('Ombor, ikki sotuvchi, qarz, bonus va qaytarish', { skip: !uri, timeout: 60
     throw error;
   }
   assert.equal(mongoose.connection.name, dbName);
-  // Xodimlar kirish soati (07:00–17:00) testni kun vaqtiga bog‘lab qo‘ymasligi uchun kun bo‘yi ochiq qilinadi.
-  const { Settings } = await import('../src/models/management.js');
-  await Settings.updateOne({}, { $set: { employeeAccessStart: '00:00', employeeAccessEnd: '23:59' } }, { upsert: true });
   t.after(async () => {
     try {
       await mongoose.connection.dropDatabase();

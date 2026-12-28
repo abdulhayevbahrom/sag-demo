@@ -4,7 +4,7 @@ import { Employee, Settings } from '../models/management.js';
 import { Shop } from '../models/shop.js';
 import { runInShop } from '../utils/tenant.js';
 import { hashPassword } from '../utils/password.js';
-import { assertShopActive, checkEmployeeAccess, touchShop, issueToken, publicUser } from '../middlewares/auth.js';
+import { assertShopActive, touchShop, issueToken, publicUser } from '../middlewares/auth.js';
 import { login as loginSchema, register as registerSchema } from '../validations/management.js';
 import { HttpError } from '../utils/http.js';
 import { checkPassword } from '../utils/password.js';
@@ -15,7 +15,6 @@ export async function login(req, res) {
   const valid = await checkPassword(password, employee?.passwordHash);
   if (!valid || !employee?.active) throw new HttpError(401, 'Login yoki parol noto‘g‘ri.');
   const trial = await assertShopActive(employee.shop);
-  await checkEmployeeAccess(employee);
   await touchShop(employee.shop);
   res.json({ user: publicUser(employee, trial), token: issueToken(employee) });
 }

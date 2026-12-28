@@ -70,8 +70,6 @@ const settingsSchema = new Schema({
   shopPhone: { type: String, default: '' },
   shopAddress: { type: String, default: '' },
   autoPrintReceipt: { type: Boolean, default: true },
-  employeeAccessStart: { type: String, default: '07:00' },
-  employeeAccessEnd: { type: String, default: '17:00' },
   campaignBonusPerSquareMeter: { type: Number, default: 500 },
   usdMarkup: { type: Number, default: 100 },
   rollRemnantMeters: { type: Number, default: 3 },

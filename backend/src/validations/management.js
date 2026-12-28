@@ -37,12 +37,10 @@ export const settings = z.object({
   shopPhone: z.string().trim().max(30).optional(),
   shopAddress: z.string().trim().max(240).optional(),
   autoPrintReceipt: z.boolean().optional(),
-  employeeAccessStart: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
-  employeeAccessEnd: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
   campaignBonusPerSquareMeter: z.number().int().min(0).max(1_000_000).optional(),
   usdMarkup: z.number().int().min(0).max(10_000).optional(),
   rollRemnantMeters: z.number().min(0).max(100).optional(),
   salePriceMode: z.enum(['manual', 'auto', 'auto_edit']).optional(),
   telegramEnabled: z.boolean().optional(),
   telegramHour: z.number().int().min(0).max(23).optional()
-}).strict().refine(value => !value.employeeAccessStart || !value.employeeAccessEnd || value.employeeAccessStart !== value.employeeAccessEnd, { message: 'Kirish boshlanishi va tugashi bir xil bo‘lmasin.' });
+}).strict();

@@ -105,12 +105,8 @@ test('Do‘konlar ma’lumoti bir-biridan to‘liq ajratilgan', { skip: !uri, ti
     return result;
   }
 
-  await t.test('xodim (sotuvchi) tizimga kira oladi: kirish vaqti sozlamalari do‘kon ichida o‘qiladi', async () => {
-    const { checkEmployeeAccess } = await import('../src/middlewares/auth.js');
+  await t.test('xodim (sotuvchi) kunning istalgan vaqtida tizimga kira oladi', async () => {
     await runInShop(shopA._id, () => Employee.create({ name: 'Sotuvchi', username: 'sotuvchi-a', role: 'seller', passwordHash }));
-    await runInShop(shopA._id, () => Settings.updateOne({}, { $set: { employeeAccessStart: '00:00', employeeAccessEnd: '23:59' } }, { upsert: true }));
-    // Kontekstsiz (login paytidagidek) chaqiruv ham ishlashi kerak.
-    await checkEmployeeAccess({ role: 'seller', shop: shopA._id });
     const login = await request('auth/login', { method: 'POST', body: { username: 'sotuvchi-a', password } });
     assert.equal(login.user.role, 'seller');
     assert.deepEqual((await request('products', { token: login.token })).map(item => item.name), ['A gilami']);

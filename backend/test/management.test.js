@@ -80,10 +80,6 @@ test('admin, scoped reports, payroll retries, Socket.IO and settings', {
     });
     assert.ok((await change).includes('Employees'));
     assert.ok(!('passwordHash' in seller));
-    const tashkentTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tashkent', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
-    const minute = Number(tashkentTime.slice(0, 2)) * 60 + Number(tashkentTime.slice(3));
-    const clock = value => `${String(Math.floor((value + 1440) % 1440 / 60)).padStart(2, '0')}:${String((value + 1440) % 60).padStart(2, '0')}`;
-    await request('settings', { token, method: 'PATCH', body: { employeeAccessStart: clock(minute - 1), employeeAccessEnd: clock(minute + 5) } });
     const sellerSession = await request('auth/login', { method: 'POST', body: { username: 'sotuvchi', password } });
     await request('employees', { token: sellerSession.token, status: 403 });
 
