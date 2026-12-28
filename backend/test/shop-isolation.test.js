@@ -105,6 +105,17 @@ test('Do‘konlar ma’lumoti bir-biridan to‘liq ajratilgan', { skip: !uri, ti
     return result;
   }
 
+  await t.test('xodim (sotuvchi) tizimga kira oladi: kirish vaqti sozlamalari do‘kon ichida o‘qiladi', async () => {
+    const { checkEmployeeAccess } = await import('../src/middlewares/auth.js');
+    await runInShop(shopA._id, () => Employee.create({ name: 'Sotuvchi', username: 'sotuvchi-a', role: 'seller', passwordHash }));
+    await runInShop(shopA._id, () => Settings.updateOne({}, { $set: { employeeAccessStart: '00:00', employeeAccessEnd: '23:59' } }, { upsert: true }));
+    // Kontekstsiz (login paytidagidek) chaqiruv ham ishlashi kerak.
+    await checkEmployeeAccess({ role: 'seller', shop: shopA._id });
+    const login = await request('auth/login', { method: 'POST', body: { username: 'sotuvchi-a', password } });
+    assert.equal(login.user.role, 'seller');
+    assert.deepEqual((await request('products', { token: login.token })).map(item => item.name), ['A gilami']);
+  });
+
   await t.test('API: do‘kon administratori faqat o‘z ma’lumotini ko‘radi', async () => {
     const a = await request('auth/login', { method: 'POST', body: { username: 'admin-a', password } });
     const b = await request('auth/login', { method: 'POST', body: { username: 'admin-b', password } });
@@ -114,7 +125,7 @@ test('Do‘konlar ma’lumoti bir-biridan to‘liq ajratilgan', { skip: !uri, ti
     assert.deepEqual(listA.map(item => item.name), ['A gilami']);
     assert.deepEqual(listB.map(item => item.name), ['B gilami']);
     const employeesA = await request('employees', { token: a.token });
-    assert.deepEqual(employeesA.map(item => item.username), ['admin-a']);
+    assert.deepEqual(employeesA.map(item => item.username).sort(), ['admin-a', 'sotuvchi-a']);
     // Boshqa do‘kon hujjatiga to‘g‘ridan-to‘g‘ri murojaat topilmaydi.
     await request(`products/${productA._id}/rolls`, { token: b.token, status: 404 });
     const settingsA = await request('settings', { token: a.token });

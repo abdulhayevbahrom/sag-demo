@@ -10,7 +10,12 @@ export function currentShop() {
 
 export function runInShop(shop, fn) {
   if (!shop) throw new Error('Do‘kon aniqlanmadi.');
-  return storage.run({ shop: String(shop) }, fn);
+  return storage.run({ shop: String(shop) }, () => {
+    const result = fn();
+    // Mongoose so‘rovi (Query/Aggregate) `await` qilinganda ishga tushadi, ya’ni kontekstdan tashqarida.
+    // Shuning uchun uni shu yerning o‘zida bajaramiz.
+    return typeof result?.exec === 'function' ? result.exec() : result;
+  });
 }
 
 // Skriptlar uchun: joriy asinxron zanjirni shu do‘konga bog‘laydi (await qilinmaydigan, sinxron chaqiruv).
